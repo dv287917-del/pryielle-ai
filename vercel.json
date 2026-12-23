@@ -4,7 +4,8 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "functions": {
-    "api/ai.js": { "maxDuration": 60 }
+    "api/ai.js": { "maxDuration": 60 },
+    "api/spin.js": { "maxDuration": 30 }
   },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
