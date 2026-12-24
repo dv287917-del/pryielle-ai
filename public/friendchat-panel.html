@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<title>FriendChat Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
+header{background:linear-gradient(135deg,#4c0519,#881337);color:#fff;padding:22px 18px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:28px}.sub{opacity:.9;margin-top:6px;line-height:1.45}.made{font-weight:800;color:#fecdd3;margin-top:10px}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}.card{background:#fff;border:1px solid #fed7aa;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #7c2d1214}
+h2{margin:0 0 8px;font-size:21px}h3{margin:18px 0 8px}p{line-height:1.5}.muted{color:#7c2d12}.small{font-size:13px}
+label{display:block;font-weight:750;margin:14px 0 6px}input,textarea,select{width:100%;font:inherit;padding:13px;border:1.5px solid #fdba74;border-radius:13px;background:#fff;color:#431407}
+input[type=file]{padding:18px 12px;background:#fff1f2;border:2px dashed #e11d48;font-weight:750;min-height:64px}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 18px;background:#e11d48;color:#fff;cursor:pointer;min-height:52px}
+button.secondary{background:#fff1f2;color:#881337;border:1.5px solid #fda4af}button.dark{background:#4c0519}button:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.status{padding:12px;border-radius:13px;background:#ffedd5;margin:12px 0;line-height:1.45;white-space:pre-wrap}
+.ok{background:#dcfce7}.err{background:#fee2e2}.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#ffe4e6;color:#881337;font-weight:800;font-size:12px}
+.item{display:flex;gap:12px;align-items:center;border-top:1px solid #ffedd5;padding:12px 0}.item img{width:58px;height:58px;object-fit:cover;border-radius:12px;background:#fff1f2}
+.item .grow{flex:1;min-width:0;overflow-wrap:anywhere}.item button{padding:9px 12px;min-height:42px}.preview{max-width:220px;max-height:220px;border-radius:16px;display:block;margin:12px 0}
+audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;font-weight:800;margin:14px 0}.switch input{width:26px;height:26px;accent-color:#e11d48}
+.lockwrap{max-width:520px;margin:24px auto}.warn{background:#fff1f2;border:1px solid #fda4af}
+@media(max-width:520px){h1{font-size:25px}.card{padding:16px}button{width:100%}.item button{width:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FriendChat Admin Panel</h1>
+  <div class="sub">Browser panel — active users, shutdown, maintenance, alert, GIF, song aur emoji yahin se control karo.</div>
+  <div class="made">Made By Pryielle !</div>
+</header>
+<main>
+  <section id="lock" class="card lockwrap">
+    <h2>Password dalo</h2>
+    <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
+    <label for="password">Secret key / Password</label>
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Secret key paste karo">
+    <div id="lockStatus" class="status hidden"></div>
+    <button id="unlock" style="width:100%;margin-top:14px">Panel kholo</button>
+    <p class="small muted">Galat password par panel nahi khulega. Page ka code badal kar bhi koi control nahi kar sakta, kyunki har change Firebase rules me secret key se check hota hai.</p>
+  </section>
+
+  <div id="panel" class="hidden">
+    <div class="row">
+      <button id="refresh" class="secondary">Refresh karo</button>
+      <button id="lockBtn" class="dark">Lock karo</button>
+    </div>
+    <div id="status" class="status">Panel khul gaya.</div>
+
+    <section class="card">
+      <h2>Active Users <span id="onlinePill" class="pill">0 online</span></h2>
+      <p id="rooms" class="muted">Rooms load ho rahe hain…</p>
+      <div id="users"></div>
+    </section>
+
+    <section class="card">
+      <h2>Mod Control</h2>
+      <label class="switch"><input id="shutdown" type="checkbox"> Mod Shutdown</label>
+      <label class="switch"><input id="maintenance" type="checkbox"> Under Maintenance (pura block)</label>
+      <label for="maintenanceMessage">Maintenance message</label>
+      <input id="maintenanceMessage" placeholder="Jaise: Thodi der me wapas aayega">
+      <button id="saveControl" style="width:100%;margin-top:16px">Control save karo</button>
+    </section>
+
+    <section class="card">
+      <h2>Alert bhejo</h2>
+      <label for="alertTitle">Alert title</label>
+      <input id="alertTitle" placeholder="Admin Alert">
+      <label for="alertMessage">Alert message</label>
+      <textarea id="alertMessage" rows="3" placeholder="Sabko kya dikhana hai?"></textarea>
+      <div class="row" style="margin-top:14px">
+        <button id="sendAlert">Alert bhejo</button>
+        <button id="stopAlert" class="secondary">Alert band karo</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>GIF direct upload</h2>
+      <p>Phone se file choose karo. Chhoti GIF seedha publish hogi, photo apne aap chhoti ho jayegi. Badi animated GIF ko pehle 1.5 MB se chhota karo, warna har player ke mod me lag hoga.</p>
+      <label for="gifName">GIF naam</label>
+      <input id="gifName" placeholder="Jaise: Hasna">
+      <label for="gifFile">GIF / photo file</label>
+      <input id="gifFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <img id="gifPreview" class="preview hidden" alt="GIF preview">
+      <div id="gifInfo" class="small muted"></div>
+      <button id="publishGif" disabled style="width:100%;margin-top:14px">Sabke liye GIF publish karo</button>
+      <h3>Mod me lagi GIF</h3><div id="gifList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Song direct upload</h2>
+      <p>Song ke liye <b>OGG (.ogg)</b> file choose karo. MP3 mod me nahi chalega, isliye galat format publish nahi hoga.</p>
+      <label for="songName">Song naam</label>
+      <input id="songName" placeholder="Jaise: Party song">
+      <label for="songFile">OGG song file</label>
+      <input id="songFile" type="file" accept="audio/ogg,.ogg">
+      <audio id="songPreview" controls class="hidden"></audio>
+      <div id="songInfo" class="small muted"></div>
+      <button id="publishSong" disabled style="width:100%;margin-top:14px">Sabke liye song publish karo</button>
+      <h3>Mod me lage song</h3><div id="songList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Custom Emoji direct upload</h2>
+      <label for="emojiName">Emoji naam</label>
+      <input id="emojiName" placeholder="Jaise: dil">
+      <label for="emojiSymbol">Symbol (optional)</label>
+      <input id="emojiSymbol" placeholder="Jaise: ❤️ ya :dil:">
+      <label for="emojiFile">Emoji image / GIF file</label>
+      <input id="emojiFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <img id="emojiPreview" class="preview hidden" alt="Emoji preview">
+      <div id="emojiInfo" class="small muted"></div>
+      <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Sabke liye emoji publish karo</button>
+      <h3>Mod me lage emoji</h3><div id="emojiList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Live / Force Update</h2>
+      <label for="latestVersion">Latest version</label>
+      <input id="latestVersion" placeholder="Jaise: 2.0.0">
+      <label for="minVersion">Minimum version (isse purana block)</label>
+      <input id="minVersion" placeholder="Khali rakho to force update band">
+      <label for="updateUrl">Naye jar ka download link</label>
+      <input id="updateUrl" inputmode="url" placeholder="https://…">
+      <label for="updateMessage">Update message</label>
+      <input id="updateMessage" placeholder="New update aa gaya, pehle update karo">
+      <button id="saveUpdate" style="width:100%;margin-top:16px">Update setting save karo</button>
+    </section>
+
+    <section class="card warn">
+      <h2>Safety</h2>
+      <p>Panel link aur secret key kisi ko mat do. Lock dabate hi key is browser tab se hat jayegi. 30 minute use na karo to panel apne aap lock ho jayega.</p>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app';
+const $=id=>document.getElementById(id);
+let key=sessionStorage.getItem('friendchatAdminKey')||'';
+let state={config:{},content:{},presence:{}};
+let prepared={gifs:null,songs:null,emojis:null};
+let failures=0,lastUse=Date.now(),refreshTimer=null;
+
+function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
+function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
+function setLock(msg,type='err'){const e=$('lockStatus');e.textContent=msg;e.className='status '+type}
+async function req(path,method='GET',body){
+  const r=await fetch(DB+path+'.json',{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(!r.ok)throw new Error(r.status===401?'Password galat hai ya Firebase rules permission nahi de rahe.':'Firebase error '+r.status);
+  return r.json();
+}
+async function verify(k){
+  // Sirf _k PATCH hota hai; config/content same rehte hain. Rules sahi key par hi allow karte hain.
+  await req('/admin','PATCH',{_k:k});
+}
+async function loadAll(show=true){
+  const [config,content,presence]=await Promise.all([req('/admin/config'),req('/admin/content'),req('/presence')]);
+  state={config:config||{},content:content||{},presence:presence||{}};
+  render();
+  if(show)setStatus('Data load ho gaya. Mod online hai.','ok');
+}
+async function saveAdmin(mutator,success){
+  if(!key)throw new Error('Pehle panel unlock karo.');
+  const [config,content]=await Promise.all([req('/admin/config'),req('/admin/content')]);
+  const next={config:config||{},content:content||{}};
+  mutator(next);
+  await req('/admin','PUT',{_k:key,config:next.config,content:next.content});
+  state.config=next.config;state.content=next.content;render();setStatus(success,'ok');
+}
+function itemArray(map){return Object.entries(map||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0))}
+function renderUsers(){
+  const now=Date.now();const users=Object.values(state.presence||{}).filter(u=>u&&typeof u==='object');
+  const online=users.filter(u=>now-(u.lastSeen||0)<90000);
+  $('onlinePill').textContent=online.length+' online / '+users.length+' total';
+  const rooms=[...new Set(online.map(u=>u.room).filter(Boolean))];
+  $('rooms').textContent=rooms.length?('Rooms: '+rooms.join(', ')):'Abhi koi active room nahi hai.';
+  const box=$('users');box.textContent='';
+  if(!users.length){box.textContent='Abhi koi user nahi dikha.';return}
+  users.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).forEach(u=>{
+    const d=document.createElement('div');d.className='item';
+    const g=document.createElement('div');g.className='grow';
+    const seen=u.lastSeen?new Date(u.lastSeen).toLocaleString('hi-IN'):'—';
+    g.textContent=(u.name||'Unknown')+' • '+(now-(u.lastSeen||0)<90000?'Online':'Offline')+' • Room: '+(u.room||'—')+' • Version: '+(u.version||'—')+' • Last seen: '+seen;
+    d.append(g);box.append(d);
+  });
+}
+function renderList(kind,el){
+  const box=$(el);box.textContent='';const items=itemArray(state.content[kind]);
+  if(!items.length){box.textContent='Abhi kuch add nahi hai.';return}
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='item';
+    const url=escUrl(it.url);
+    if(url&&kind!=='songs'){const img=document.createElement('img');img.src=url;img.alt='';d.append(img)}
+    const g=document.createElement('div');g.className='grow';
+    const isNew=it.addedAt&&Date.now()-it.addedAt<7*864e5;
+    g.textContent=(it.name||'Bina naam')+(it.symbol?' '+it.symbol:'')+(isNew?'  NEW':'');
+    const b=document.createElement('button');b.className='secondary';b.textContent='Hatao';
+    b.onclick=async()=>{if(!confirm((it.name||'Item')+' mod se hata dun?'))return;try{await saveAdmin(n=>{if(n.content[kind])delete n.content[kind][it.id]},'Hata diya.')}catch(e){setStatus(e.message,'err')}};
+    d.append(g,b);box.append(d);
+  });
+}
+function render(){
+  renderUsers();
+  const c=state.config||{};
+  $('shutdown').checked=!!c.shutdown;$('maintenance').checked=!!c.maintenance;
+  $('maintenanceMessage').value=c.maintenanceMessage||'';
+  $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
+  $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
+  if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');
+}
+function showPanel(){
+  $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
+  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(Date.now()-lastUse>30*60e3)return lockPanel('30 minute ho gaye, panel lock ho gaya.');loadAll(false).catch(()=>{})},10000);
+}
+function lockPanel(msg){
+  key='';sessionStorage.removeItem('friendchatAdminKey');clearInterval(refreshTimer);
+  $('panel').classList.add('hidden');$('lock').classList.remove('hidden');$('password').value='';
+  if(msg)setLock(msg,'ok');
+}
+$('unlock').onclick=async()=>{
+  const k=$('password').value.trim();if(!k)return setLock('Secret key dalo.');
+  $('unlock').disabled=true;setLock('Password check ho raha hai…','');
+  try{
+    await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
+    showPanel();await loadAll();
+  }catch(e){
+    failures++;setLock(e.message+(failures>=3?' Thodi der ruk kar phir try karo.':''));
+    if(failures>=3){$('unlock').disabled=true;setTimeout(()=>$('unlock').disabled=false,15000)}
+  }finally{if(failures<3)$('unlock').disabled=false}
+};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
+$('lockBtn').onclick=()=>lockPanel('Panel lock ho gaya.');
+$('refresh').onclick=()=>loadAll().catch(e=>setStatus(e.message,'err'));
+document.addEventListener('pointerdown',()=>lastUse=Date.now(),{passive:true});
+
+$('saveControl').onclick=async()=>{
+  const shut=$('shutdown').checked,maint=$('maintenance').checked;
+  if((shut||maint)&&!confirm('Sach me '+(shut?'mod shutdown':'maintenance block')+' ON kar dun? Sabki chat band ho jayegi.'))return;
+  try{await saveAdmin(n=>{n.config.shutdown=shut;n.config.maintenance=maint;n.config.maintenanceMessage=$('maintenanceMessage').value.trim()},'Control save ho gaya.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert bhej diya.')}catch(e){setStatus(e.message,'err')}};
+$('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert band kar diya.')}catch(e){setStatus(e.message,'err')}};
+$('saveUpdate').onclick=async()=>{
+  const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('Update link https:// se shuru hona chahiye.','err');
+  if($('minVersion').value.trim()&&!confirm('Force update ON hoga. Purane version wale mod use nahi kar payenge. Pakka?'))return;
+  try{await saveAdmin(n=>{n.config.latestVersion=$('latestVersion').value.trim();n.config.minVersion=$('minVersion').value.trim();n.config.updateUrl=url;n.config.updateMessage=$('updateMessage').value.trim()},'Update setting save ho gayi.')}
+  catch(e){setStatus(e.message,'err')}
+};
+
+function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File padh nahi paya.'));r.readAsDataURL(file)})}
+async function imageData(file,maxSide,quality=.86){
+  if(file.type==='image/gif'){
+    if(file.size>1500000)throw new Error('Animated GIF 1.5 MB se badi hai. Use chhota/compress karke dalo, warna mod me lag hoga.');
+    return readDataUrl(file);
+  }
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
+  canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL(file.type==='image/png'?'image/png':'image/webp',quality);
+}
+function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
+async function prepare(kind,file){
+  if(!file)return;
+  try{
+    let url;
+    if(kind==='songs'){
+      if(!(/\.ogg$/i.test(file.name)||file.type==='audio/ogg'))throw new Error('Song OGG format me dalo. MP3 mod me nahi chalega.');
+      if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
+      url=await readDataUrl(file);
+    }else url=await imageData(file,kind==='emojis'?160:360);
+    if(url.length>8500000)throw new Error('Convert ke baad bhi file bahut badi hai.');
+    prepared[kind]={url,file};
+    const nameId=kind==='gifs'?'gifName':kind==='songs'?'songName':'emojiName';
+    if(!$(nameId).value.trim())$(nameId).value=baseName(file.name);
+    if(kind==='songs'){$('songPreview').src=url;$('songPreview').classList.remove('hidden');$('songInfo').textContent='Preview sun lo, phir publish karo. Size: '+Math.round(file.size/1024)+' KB';$('publishSong').disabled=false}
+    if(kind==='gifs'){$('gifPreview').src=url;$('gifPreview').classList.remove('hidden');$('gifInfo').textContent='Preview ready hai. Size: '+Math.round(file.size/1024)+' KB';$('publishGif').disabled=false}
+    if(kind==='emojis'){$('emojiPreview').src=url;$('emojiPreview').classList.remove('hidden');$('emojiInfo').textContent='Preview ready hai. Size: '+Math.round(file.size/1024)+' KB';$('publishEmoji').disabled=false}
+    setStatus('File ready hai, preview dekh kar publish karo.','ok');
+  }catch(e){prepared[kind]=null;setStatus(e.message,'err')}
+}
+$('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files[0]));
+$('songFile').addEventListener('change',e=>prepare('songs',e.target.files[0]));
+$('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files[0]));
+async function publish(kind,nameId,symbol=''){
+  const p=prepared[kind];if(!p)return setStatus('Pehle file choose karo.','err');
+  const name=$(nameId).value.trim();if(!name)return setStatus('Naam dalo.','err');
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  try{
+    await saveAdmin(n=>{n.content[kind]=n.content[kind]||{};n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()}},
+      name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');
+    prepared[kind]=null;
+  }catch(e){setStatus(e.message,'err')}
+}
+$('publishGif').onclick=()=>publish('gifs','gifName');
+$('publishSong').onclick=()=>publish('songs','songName');
+$('publishEmoji').onclick=()=>publish('emojis','emojiName',$('emojiSymbol').value.trim());
+
+if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Dobara password dalo.'))}
+</script>
+</body>
+</html>
