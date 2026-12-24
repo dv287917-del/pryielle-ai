@@ -23,13 +23,19 @@ button.secondary{background:#fff1f2;color:#881337;border:1.5px solid #fda4af}but
 .item .grow{flex:1;min-width:0;overflow-wrap:anywhere}.item button{padding:9px 12px;min-height:42px}.preview{max-width:220px;max-height:220px;border-radius:16px;display:block;margin:12px 0}
 audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;font-weight:800;margin:14px 0}.switch input{width:26px;height:26px;accent-color:#e11d48}
 .lockwrap{max-width:520px;margin:24px auto}.warn{background:#fff1f2;border:1px solid #fda4af}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.colors label{margin:8px 0 4px}
+input[type=color]{height:52px;padding:6px;cursor:pointer}
+.tprev{border-radius:16px;overflow:hidden;border:1px solid #fed7aa;margin:14px 0}
+.tprev .th{color:#fff;font-weight:800;padding:12px 14px}
+.tprev .tb{padding:14px}.tprev .bub{max-width:75%;padding:9px 12px;border-radius:14px;margin:8px 0;line-height:1.4}
+.tprev .mine{margin-left:auto;color:#fff}.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:4px;border:1px solid #0002}
 @media(max-width:520px){h1{font-size:25px}.card{padding:16px}button{width:100%}.item button{width:auto}}
 </style>
 </head>
 <body>
 <header>
   <h1>FriendChat Admin Panel</h1>
-  <div class="sub">Browser panel — active users, shutdown, maintenance, alert, GIF, song aur emoji yahin se control karo.</div>
+  <div class="sub">Browser panel — active users, shutdown, maintenance, alert, custom theme, GIF, song aur emoji yahin se control karo.</div>
   <div class="made">Made By Pryielle !</div>
 </header>
 <main>
@@ -67,6 +73,36 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
       <label for="maintenanceMessage">Maintenance message</label>
       <input id="maintenanceMessage" placeholder="Jaise: Thodi der me wapas aayega">
       <button id="saveControl" style="width:100%;margin-top:16px">Control save karo</button>
+    </section>
+
+
+    <section class="card" id="themeCard">
+      <h2>Custom Theme <span class="pill">NEW</span></h2>
+      <p>Apne rang chuno, preview dekho, phir <b>Sab par lagao</b> dabao — lagbhag 3 second me sabke mod ka theme badal jayega. Jab man kare naya laga sakti ho, ya <b>Band karo</b> se sab apne purane theme par wapas aa jayenge. <b>Theme list me add karo</b> se theme mod ki Change Theme list me bhi aa jayega, dost khud bhi chun sakenge.</p>
+      <div id="themeState" class="status">Custom theme abhi band hai.</div>
+      <label for="themeName">Theme naam</label>
+      <input id="themeName" placeholder="Jaise: Gulabi Saaf">
+      <div class="colors">
+        <div><label for="thHeader">Header rang</label><input id="thHeader" type="color" value="#d62852"></div>
+        <div><label for="thBg">Background rang</label><input id="thBg" type="color" value="#fff8ee"></div>
+        <div><label for="thMine">Meri chat bubble</label><input id="thMine" type="color" value="#d62852"></div>
+        <div><label for="thOther">Dost ki bubble</label><input id="thOther" type="color" value="#ffe4eb"></div>
+        <div><label for="thText">Text rang</label><input id="thText" type="color" value="#431822"></div>
+        <div><label for="thAccent">Accent rang</label><input id="thAccent" type="color" value="#d62852"></div>
+      </div>
+      <div class="tprev">
+        <div class="th" id="tpHeader">Pryielle Chats &nbsp;·&nbsp; Made By Pryielle !</div>
+        <div class="tb" id="tpBody">
+          <div class="bub" id="tpOther">Dost: bhai kaha hai tu?</div>
+          <div class="bub mine" id="tpMine">Pryielle: main aa rahi hoon, ruk</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="applyTheme">Sab par lagao</button>
+        <button id="stopTheme" class="secondary">Band karo</button>
+      </div>
+      <button id="addTheme" class="dark" style="width:100%;margin-top:10px">Theme list me add karo</button>
+      <h3>Panel wale theme</h3><div id="themeList"></div>
     </section>
 
     <section class="card">
@@ -147,7 +183,7 @@ const $=id=>document.getElementById(id);
 let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
 let state={config:{},content:{},presence:{}};
 let prepared={gifs:[],songs:null,emojis:[]};
-let failures=0,lastUse=Date.now(),refreshTimer=null;
+let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
 
 function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
 function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
@@ -215,7 +251,7 @@ function render(){
   $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
   $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
   if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
-  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();
 }
 function showPanel(){
   $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
@@ -390,6 +426,63 @@ async function publish(kind,nameId,symbol=''){
 $('publishGif').onclick=()=>publish('gifs','gifName');
 $('publishSong').onclick=()=>publish('songs','songName');
 $('publishEmoji').onclick=()=>publish('emojis','emojiName',$('emojiSymbol').value.trim());
+
+
+function themeFromInputs(){
+  return {name:$('themeName').value.trim()||'Custom Theme',header:$('thHeader').value,bg:$('thBg').value,
+    mine:$('thMine').value,other:$('thOther').value,otherText:$('thText').value,accent:$('thAccent').value};
+}
+function themePreview(){
+  const t=themeFromInputs();
+  $('tpHeader').style.background=t.header;$('tpBody').style.background=t.bg;
+  $('tpOther').style.background=t.other;$('tpOther').style.color=t.otherText;
+  $('tpMine').style.background=t.mine;
+}
+function fillTheme(t){
+  if(!t)return;
+  $('themeName').value=t.name||'';$('thHeader').value=t.header||'#d62852';$('thBg').value=t.bg||'#fff8ee';
+  $('thMine').value=t.mine||'#d62852';$('thOther').value=t.other||'#ffe4eb';
+  $('thText').value=t.otherText||'#431822';$('thAccent').value=t.accent||'#d62852';themePreview();
+}
+function renderThemes(){
+  const ct=(state.config||{}).customTheme;
+  $('themeState').textContent=ct&&ct.enabled?('Custom theme LAGA hai: '+(ct.name||'Custom Theme')+' — sabke mod par yahi dikh raha hai.'):'Custom theme abhi band hai, sab apna chuna theme use kar rahe hain.';
+  $('themeState').className='status '+(ct&&ct.enabled?'ok':'');
+  if(!themeDirty&&ct)fillTheme(ct);
+  const box=$('themeList');box.textContent='';
+  const items=itemArray(state.content.themes);
+  if(!items.length){box.textContent='Abhi koi panel theme add nahi hai.';return}
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='item';
+    const g=document.createElement('div');g.className='grow';
+    [it.header,it.bg,it.mine,it.other,it.accent].forEach(c=>{const sp=document.createElement('span');sp.className='sw';sp.style.background=c||'#fff';g.append(sp)});
+    g.append(document.createTextNode(' '+(it.name||'Custom Theme')));
+    const lagao=document.createElement('button');lagao.textContent='Lagao';
+    lagao.onclick=async()=>{try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...it,enabled:true,addedAt:Date.now()}},(it.name||'Theme')+' sab par lag gaya.')}catch(e){setStatus(e.message,'err')}};
+    const hatao=document.createElement('button');hatao.className='secondary';hatao.textContent='Hatao';
+    hatao.onclick=async()=>{if(!confirm((it.name||'Theme')+' list se hata dun?'))return;try{await saveAdmin(n=>{if(n.content.themes)delete n.content.themes[it.id]},'Theme hata diya.')}catch(e){setStatus(e.message,'err')}};
+    d.append(g,lagao,hatao);box.append(d);
+  });
+}
+['themeName','thHeader','thBg','thMine','thOther','thText','thAccent'].forEach(id=>{
+  $(id).addEventListener('input',()=>{themeDirty=true;themePreview()});
+});
+$('applyTheme').onclick=async()=>{
+  const t=themeFromInputs();
+  try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...t,enabled:true,addedAt:Date.now()}},t.name+' sab par lag gaya. 3 second me sabke mod ka theme badal jayega.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('stopTheme').onclick=async()=>{
+  try{themeDirty=false;await saveAdmin(n=>{const old=n.config.customTheme||themeFromInputs();n.config.customTheme={...old,enabled:false}},'Custom theme band ho gaya. Sab apne purane theme par wapas aa gaye.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('addTheme').onclick=async()=>{
+  const t=themeFromInputs();
+  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  try{themeDirty=false;await saveAdmin(n=>{n.content.themes=n.content.themes||{};n.content.themes[id]={...t,addedAt:Date.now()}},t.name+' theme list me add ho gaya. Mod me Change Theme me dikhega.')}
+  catch(e){setStatus(e.message,'err')}
+};
+themePreview();
 
 if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Dobara password dalo.'))}
 </script>
