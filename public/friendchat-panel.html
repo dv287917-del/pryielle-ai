@@ -37,7 +37,11 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
     <h2>Password dalo</h2>
     <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
     <label for="password">Secret key / Password</label>
-    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Secret key paste karo">
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
+    <div class="row" style="margin-top:10px">
+      <button id="showPassword" type="button" class="secondary">Key dikhao</button>
+      <div id="keyCount" class="status" style="margin:0">Key 48 character ki hoti hai.</div>
+    </div>
     <div id="lockStatus" class="status hidden"></div>
     <button id="unlock" style="width:100%;margin-top:14px">Panel kholo</button>
     <p class="small muted">Galat password par panel nahi khulega. Page ka code badal kar bhi koi control nahi kar sakta, kyunki har change Firebase rules me secret key se check hota hai.</p>
@@ -140,7 +144,7 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
 'use strict';
 const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app';
 const $=id=>document.getElementById(id);
-let key=sessionStorage.getItem('friendchatAdminKey')||'';
+let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
 let state={config:{},content:{},presence:{}};
 let prepared={gifs:null,songs:null,emojis:null};
 let failures=0,lastUse=Date.now(),refreshTimer=null;
@@ -222,8 +226,26 @@ function lockPanel(msg){
   $('panel').classList.add('hidden');$('lock').classList.remove('hidden');$('password').value='';
   if(msg)setLock(msg,'ok');
 }
+function cleanKey(v){
+  // Copy-paste me aksar backtick (`), quote, space ya line-break saath aa jata hai — woh sab hata do.
+  let k=String(v||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'');
+  if(/^[0-9a-fA-F]+$/.test(k))k=k.toLowerCase();
+  return k;
+}
+function updateKeyCount(){
+  const n=cleanKey($('password').value).length;
+  $('keyCount').textContent=n?('Abhi '+n+' character hain. Sahi key 48 character ki hoti hai.'):'Key 48 character ki hoti hai.';
+  $('keyCount').className='status '+(n===48?'ok':(n?'err':''));
+}
+$('password').addEventListener('input',updateKeyCount);
+$('showPassword').onclick=()=>{
+  const p=$('password');const show=p.type==='password';
+  p.type=show?'text':'password';$('showPassword').textContent=show?'Key chhupao':'Key dikhao';
+};
 $('unlock').onclick=async()=>{
-  const k=$('password').value.trim();if(!k)return setLock('Secret key dalo.');
+  const k=cleanKey($('password').value);$('password').value=k;updateKeyCount();
+  if(!k)return setLock('Secret key dalo.');
+  if(k.length!==48)return setLock('Key adhoori ya extra hai — abhi '+k.length+' character hain, sahi key 48 character ki hoti hai. Poori key dobara copy karke paste karo.');
   $('unlock').disabled=true;setLock('Password check ho raha hai…','');
   try{
     await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
