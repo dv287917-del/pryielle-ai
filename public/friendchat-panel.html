@@ -344,7 +344,7 @@ async function songToOgg(file){
     return readDataUrl(file);
   }
   if(file.size>120000000)throw new Error('File 120 MB se badi hai. Chhoti file dalo.');
-  setStatus('Audio nikal raha hai… (MP3/video se)','ok');
+  setStatus('Audio nikal raha hai… (MP3/video se)','ok');$('songInfo').textContent='Audio nikal raha hai… rukho, convert hote hi publish button chal jayega.';
   let audio;
   try{
     const raw=await file.arrayBuffer();
@@ -357,9 +357,10 @@ async function songToOgg(file){
   await loadVorbis();
   // Pehle achhi quality; 6 MB se bada bane to quality ghata kar dobara
   for(const q of [0.4,0.1,-0.1]){
-    setStatus('OGG me convert ho raha hai… 0%','ok');
+    setStatus('OGG me convert ho raha hai… 0%','ok');$('songInfo').textContent='OGG me convert ho raha hai… 0% — rukho, ho jate hi publish button chal jayega.';
     const blob=await window.FriendChatVorbis.encode(audio,q,p=>{
       setStatus('OGG me convert ho raha hai… '+Math.round(p*100)+'%','ok');
+      $('songInfo').textContent='OGG me convert ho raha hai… '+Math.round(p*100)+'% — rukho, ho jate hi publish button chal jayega.';
     });
     if(blob.size<=6000000){
       setStatus('Convert ho gaya ('+Math.round(blob.size/1024)+' KB OGG). Preview sun kar publish karo.','ok');
@@ -378,8 +379,17 @@ async function prepareOne(kind,file){
   if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
   return {url,file,name:baseName(file.name)||'Bina naam'};
 }
-async function prepare(kind,files){
-  files=[...files];if(!files.length)return;
+const publishBtn={gifs:'publishGif',songs:'publishSong',emojis:'publishEmoji'};
+const publishLabel={gifs:'Sabke liye GIF publish karo',songs:'Sabke liye song publish karo',emojis:'Sabke liye emoji publish karo'};
+const infoId={gifs:'gifInfo',songs:'songInfo',emojis:'emojiInfo'};
+async function prepare(kind,filesInput){
+  // Song ek hi file hoti hai, GIF/emoji kai — dono ko list bana lo.
+  // Pehle song ki ek File ko list samajh kar code atak jata tha, isliye publish button band rehta tha.
+  const files=filesInput instanceof File?[filesInput]:[...(filesInput||[])];
+  if(!files.length)return;
+  const btn=$(publishBtn[kind]);
+  btn.disabled=true;btn.textContent=kind==='songs'?'Convert ho raha hai… rukho':'File ready ho rahi hai… rukho';
+  $(infoId[kind]).textContent=kind==='songs'?'Convert ho raha hai… rukho, ho jate hi publish button chal jayega.':'File ready ho rahi hai… rukho.';
   try{
     setStatus(files.length+' file ready ho rahi hain...','ok');
     const items=[];
@@ -388,43 +398,56 @@ async function prepare(kind,files){
       const {url,file}=items[0];prepared.songs={url,file};
       if(!$('songName').value.trim())$('songName').value=items[0].name;
       $('songPreview').src=url;$('songPreview').classList.remove('hidden');
-      $('songInfo').textContent='Preview sun lo, phir publish karo. Ye OGG ban kar jayega.';
-      $('publishSong').disabled=false;
+      $('songInfo').textContent='Ho gaya! Preview sun lo, phir neeche publish dabao. Ye OGG ban kar jayega.';
     }else{
       prepared[kind]=items;
       const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
       pre.src=items[0].url;pre.classList.remove('hidden');
       info.textContent=items.length+' file ready: '+items.map(i=>i.name).join(', ');
-      $(kind==='gifs'?'publishGif':'publishEmoji').disabled=false;
     }
+    btn.textContent=publishLabel[kind];btn.disabled=false;
     setStatus(items.length+' file ready hai, preview dekh kar publish karo.','ok');
-  }catch(e){prepared[kind]=kind==='songs'?null:[];setStatus(e.message,'err')}
+  }catch(e){
+    prepared[kind]=kind==='songs'?null:[];
+    btn.textContent=publishLabel[kind];btn.disabled=true;
+    $(infoId[kind]).textContent='Nahi hua: '+e.message+' Dobara file choose karke dekho.';
+    setStatus(e.message,'err');
+  }
 }
 $('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files));
-$('songFile').addEventListener('change',e=>prepare('songs',e.target.files[0]));
+$('songFile').addEventListener('change',e=>prepare('songs',e.target.files));
 $('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files));
 async function publish(kind,nameId,symbol=''){
-  if(kind==='songs'){
-    const p=prepared.songs;if(!p)return setStatus('Pehle file choose karo.','err');
-    const name=$(nameId).value.trim()||baseName(p.file.name);if(!name)return setStatus('Naam dalo.','err');
-    const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-    try{await saveAdmin(n=>{n.content.songs=n.content.songs||{};n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()}},name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');prepared.songs=null;}
-    catch(e){setStatus(e.message,'err')}
-    return;
-  }
-  const items=prepared[kind];if(!items.length)return setStatus('Pehle file choose karo.','err');
-  const typed=$(nameId).value.trim();
+  const btn=$(publishBtn[kind]);
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='Publish ho raha hai… rukho';
   try{
-    await saveAdmin(n=>{
-      n.content[kind]=n.content[kind]||{};
-      items.forEach((p,i)=>{
-        const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
-        const name=(items.length===1&&typed)?typed:p.name;
-        n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
-      });
-    },items.length+' file publish ho gayi. Sabke mod me NEW label ke saath dikhengi.');
-    prepared[kind]=[];$(nameId).value='';
-  }catch(e){setStatus(e.message,'err')}
+    if(kind==='songs'){
+      const p=prepared.songs;if(!p)throw new Error('Pehle file choose karo, convert ho jane do, phir publish dabao.');
+      const name=$(nameId).value.trim()||baseName(p.file.name);if(!name)throw new Error('Naam dalo.');
+      const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      await saveAdmin(n=>{n.content.songs=n.content.songs||{};n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()}},name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');
+      prepared.songs=null;$('songInfo').textContent=name+' publish ho gaya. Sabke mod me dikhega.';
+    }else{
+      const items=prepared[kind];if(!items.length)throw new Error('Pehle file choose karo.');
+      const typed=$(nameId).value.trim();
+      await saveAdmin(n=>{
+        n.content[kind]=n.content[kind]||{};
+        items.forEach((p,i)=>{
+          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
+          const name=(items.length===1&&typed)?typed:p.name;
+          n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
+        });
+      },items.length+' file publish ho gayi. Sabke mod me NEW label ke saath dikhengi.');
+      prepared[kind]=[];$(nameId).value='';
+    }
+    btn.textContent=publishLabel[kind];btn.disabled=true;
+  }catch(e){
+    btn.textContent=publishLabel[kind];
+    btn.disabled=kind==='songs'?!prepared.songs:!prepared[kind].length;
+    $(infoId[kind]).textContent='Publish nahi hua: '+e.message;
+    setStatus(e.message,'err');
+  }
 }
 $('publishGif').onclick=()=>publish('gifs','gifName');
 $('publishSong').onclick=()=>publish('songs','songName');
