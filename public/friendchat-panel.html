@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
 <title>FriendChat Admin Panel</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
@@ -96,11 +96,11 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
 
     <section class="card">
       <h2>Song direct upload</h2>
-      <p>Song ke liye <b>OGG (.ogg)</b> file choose karo. MP3 mod me nahi chalega, isliye galat format publish nahi hoga.</p>
+      <p><b>MP3, WAV, M4A ya video (MP4/WebM/MOV)</b> dalo — panel khud audio nikal kar <b>OGG</b> me convert karke upload karega. OGG dalo to waisi hi jayegi.</p>
       <label for="songName">Song naam</label>
       <input id="songName" placeholder="Jaise: Party song">
-      <label for="songFile">OGG song file</label>
-      <input id="songFile" type="file" accept="audio/ogg,.ogg">
+      <label for="songFile">Song / video file (MP3, video, OGG…)</label>
+      <input id="songFile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.webm,.mov">
       <audio id="songPreview" controls class="hidden"></audio>
       <div id="songInfo" class="small muted"></div>
       <button id="publishSong" disabled style="width:100%;margin-top:14px">Sabke liye song publish karo</button>
@@ -289,12 +289,52 @@ async function imageData(file,maxSide){
   return readDataUrl(file);
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
+let vorbisLoading=null;
+function loadVorbis(){
+  if(window.FriendChatVorbis)return Promise.resolve();
+  if(!vorbisLoading)vorbisLoading=new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src='vorbis-encoder.js';
+    sc.onload=()=>window.FriendChatVorbis?res():rej(new Error('Converter load nahi hua.'));
+    sc.onerror=()=>rej(new Error('Converter load nahi hua, internet check karo.'));
+    document.head.append(sc);
+  });
+  return vorbisLoading;
+}
+async function songToOgg(file){
+  const isOgg=/\.ogg$/i.test(file.name)||file.type==='audio/ogg';
+  if(isOgg){
+    if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
+    return readDataUrl(file);
+  }
+  if(file.size>120000000)throw new Error('File 120 MB se badi hai. Chhoti file dalo.');
+  setStatus('Audio nikal raha hai… (MP3/video se)','ok');
+  let audio;
+  try{
+    const raw=await file.arrayBuffer();
+    const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
+    audio=await ctx.decodeAudioData(raw);
+  }catch(e){
+    throw new Error('Is file se audio nahi nikla. MP3, WAV, M4A ya MP4/WebM video dal kar dekho.');
+  }
+  if(audio.duration>900)throw new Error('Gana 15 minute se lamba hai. Chhota dalo.');
+  await loadVorbis();
+  // Pehle achhi quality; 6 MB se bada bane to quality ghata kar dobara
+  for(const q of [0.4,0.1,-0.1]){
+    setStatus('OGG me convert ho raha hai… 0%','ok');
+    const blob=await window.FriendChatVorbis.encode(audio,q,p=>{
+      setStatus('OGG me convert ho raha hai… '+Math.round(p*100)+'%','ok');
+    });
+    if(blob.size<=6000000){
+      setStatus('Convert ho gaya ('+Math.round(blob.size/1024)+' KB OGG). Preview sun kar publish karo.','ok');
+      return readDataUrl(blob);
+    }
+  }
+  throw new Error('Convert ke baad bhi gana 6 MB se bada hai. Chhota gana dalo.');
+}
 async function prepareOne(kind,file){
   let url;
   if(kind==='songs'){
-    if(!(/\.ogg$/i.test(file.name)||file.type==='audio/ogg'))throw new Error('Song OGG format me dalo. MP3 mod me nahi chalega.');
-    if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
-    url=await readDataUrl(file);
+    url=await songToOgg(file);
   }else url=await imageData(file);
   if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
   return {url,file,name:baseName(file.name)||'Bina naam'};
@@ -309,7 +349,7 @@ async function prepare(kind,files){
       const {url,file}=items[0];prepared.songs={url,file};
       if(!$('songName').value.trim())$('songName').value=items[0].name;
       $('songPreview').src=url;$('songPreview').classList.remove('hidden');
-      $('songInfo').textContent='Preview sun lo, phir publish karo. Size: '+Math.round(file.size/1024)+' KB';
+      $('songInfo').textContent='Preview sun lo, phir publish karo. Ye OGG ban kar jayega.';
       $('publishSong').disabled=false;
     }else{
       prepared[kind]=items;
