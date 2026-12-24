@@ -2,6 +2,9 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -327,14 +330,30 @@ async function imageData(file,maxSide){
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
 let vorbisLoading=null;
-function loadVorbis(){
-  if(window.FriendChatVorbis)return Promise.resolve();
-  if(!vorbisLoading)vorbisLoading=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='vorbis-encoder.js?v=3';
-    sc.onload=()=>{if(window.FriendChatVorbis)res();else{vorbisLoading=null;rej(new Error('Converter load nahi hua. Page refresh karke dobara file choose karo.'))}};
-    sc.onerror=()=>{vorbisLoading=null;rej(new Error('Converter load nahi hua, internet check karke dobara file choose karo.'))};
+function loadVorbisOnce(src){
+  return new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src=src;
+    sc.onload=()=>{if(window.FriendChatVorbis)res();else rej(new Error('purani cached file aayi'))};
+    sc.onerror=()=>rej(new Error('internet se file nahi aayi'));
     document.head.append(sc);
   });
+}
+async function loadVorbis(){
+  if(window.FriendChatVorbis)return;
+  if(vorbisLoading)return vorbisLoading;
+  vorbisLoading=(async()=>{
+    try{
+      // Har baar fresh copy: purani cached kharab encoder file kabhi na chale.
+      await loadVorbisOnce('vorbis-encoder.js?v=4-'+Date.now());
+    }catch(e1){
+      try{
+        await loadVorbisOnce('vorbis-encoder.js?fresh='+Date.now()+'-'+Math.random().toString(36).slice(2));
+      }catch(e2){
+        vorbisLoading=null;
+        throw new Error('Converter load nahi hua ('+e2.message+'). Internet check karke dobara file choose karo.');
+      }
+    }
+  })();
   return vorbisLoading;
 }
 async function songToOgg(file){

@@ -1,1 +1,1 @@
-{"buildCommand":null,"framework":null,"functions":{"api/ai.js":{"maxDuration":60},"api/spin.js":{"maxDuration":30}},"outputDirectory":"public"}
+{"buildCommand":null,"framework":null,"functions":{"api/ai.js":{"maxDuration":60},"api/spin.js":{"maxDuration":30}},"headers":[{"headers":[{"key":"Cache-Control","value":"no-store, no-cache, must-revalidate"}],"source":"/friendchat-panel.html"},{"headers":[{"key":"Cache-Control","value":"no-store, no-cache, must-revalidate"}],"source":"/vorbis-encoder.js"}],"outputDirectory":"public"}
