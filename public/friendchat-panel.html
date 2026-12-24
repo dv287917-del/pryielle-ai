@@ -136,7 +136,8 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
       <label for="songName">Song naam</label>
       <input id="songName" placeholder="Jaise: Party song">
       <label for="songFile">Song / video file (MP3, video, OGG…)</label>
-      <input id="songFile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.webm,.mov">
+      <input id="songFile" type="file">
+      <div class="small muted">File grey nahi hogi — MP3/video jo bhi select karo, panel khud check karke OGG bana dega.</div>
       <audio id="songPreview" controls class="hidden"></audio>
       <div id="songInfo" class="small muted"></div>
       <button id="publishSong" disabled style="width:100%;margin-top:14px">Sabke liye song publish karo</button>
@@ -370,6 +371,8 @@ async function songToOgg(file){
 async function prepareOne(kind,file){
   let url;
   if(kind==='songs'){
+    if(!/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|mp4|webm|mov|m4v|3gp)$/i.test(file.name)&&!/^(audio|video)\//.test(file.type||''))
+      throw new Error(file.name+' song/video file nahi lagti. MP3, WAV, M4A, OGG ya MP4/WebM video dalo.');
     url=await songToOgg(file);
   }else url=await imageData(file);
   if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
