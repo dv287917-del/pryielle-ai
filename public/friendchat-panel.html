@@ -83,11 +83,11 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
 
     <section class="card">
       <h2>GIF direct upload</h2>
-      <p>Phone se file choose karo. Chhoti GIF seedha publish hogi, photo apne aap chhoti ho jayegi. Badi animated GIF ko pehle 1.5 MB se chhota karo, warna har player ke mod me lag hoga.</p>
+      <p>Ek saath bahut saari GIF/photo select kar sakti ho. Sabke naam file se apne aap ban jayenge, ek hi baar me sab publish ho jayengi. GIF jaisi upload karogi waisi hi original quality me jayegi — koi compress/chhota nahi hoga. Har file 8 MB tak chalegi.</p>
       <label for="gifName">GIF naam</label>
       <input id="gifName" placeholder="Jaise: Hasna">
       <label for="gifFile">GIF / photo file</label>
-      <input id="gifFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <input id="gifFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
       <img id="gifPreview" class="preview hidden" alt="GIF preview">
       <div id="gifInfo" class="small muted"></div>
       <button id="publishGif" disabled style="width:100%;margin-top:14px">Sabke liye GIF publish karo</button>
@@ -114,7 +114,7 @@ audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;
       <label for="emojiSymbol">Symbol (optional)</label>
       <input id="emojiSymbol" placeholder="Jaise: ❤️ ya :dil:">
       <label for="emojiFile">Emoji image / GIF file</label>
-      <input id="emojiFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <input id="emojiFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
       <img id="emojiPreview" class="preview hidden" alt="Emoji preview">
       <div id="emojiInfo" class="small muted"></div>
       <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Sabke liye emoji publish karo</button>
@@ -146,7 +146,7 @@ const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.a
 const $=id=>document.getElementById(id);
 let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
 let state={config:{},content:{},presence:{}};
-let prepared={gifs:null,songs:null,emojis:null};
+let prepared={gifs:[],songs:null,emojis:[]};
 let failures=0,lastUse=Date.now(),refreshTimer=null;
 
 function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
@@ -276,48 +276,75 @@ $('saveUpdate').onclick=async()=>{
 };
 
 function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File padh nahi paya.'));r.readAsDataURL(file)})}
-async function imageData(file,maxSide,quality=.86){
-  if(file.type==='image/gif'){
-    if(file.size>1500000)throw new Error('Animated GIF 1.5 MB se badi hai. Use chhota/compress karke dalo, warna mod me lag hoga.');
-    return readDataUrl(file);
+async function imageData(file,maxSide){
+  // Original quality: file jaisi hai waisi hi bhejo, koi resize/compress nahi.
+  if(file.size>8000000)throw new Error('File 8 MB se badi hai. 8 MB tak ki original GIF/photo dalo.');
+  if(file.type==='image/webp'){
+    // Mod WebP nahi padh sakta, isliye sirf WebP ko usi size me PNG banate hain (chhota nahi karte).
+    const bmp=await createImageBitmap(file);
+    const canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
+    canvas.getContext('2d').drawImage(bmp,0,0);
+    return canvas.toDataURL('image/png');
   }
-  const bmp=await createImageBitmap(file);
-  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
-  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
-  canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);
-  return canvas.toDataURL(file.type==='image/png'?'image/png':'image/webp',quality);
+  return readDataUrl(file);
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
-async function prepare(kind,file){
-  if(!file)return;
-  try{
-    let url;
-    if(kind==='songs'){
-      if(!(/\.ogg$/i.test(file.name)||file.type==='audio/ogg'))throw new Error('Song OGG format me dalo. MP3 mod me nahi chalega.');
-      if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
-      url=await readDataUrl(file);
-    }else url=await imageData(file,kind==='emojis'?160:360);
-    if(url.length>8500000)throw new Error('Convert ke baad bhi file bahut badi hai.');
-    prepared[kind]={url,file};
-    const nameId=kind==='gifs'?'gifName':kind==='songs'?'songName':'emojiName';
-    if(!$(nameId).value.trim())$(nameId).value=baseName(file.name);
-    if(kind==='songs'){$('songPreview').src=url;$('songPreview').classList.remove('hidden');$('songInfo').textContent='Preview sun lo, phir publish karo. Size: '+Math.round(file.size/1024)+' KB';$('publishSong').disabled=false}
-    if(kind==='gifs'){$('gifPreview').src=url;$('gifPreview').classList.remove('hidden');$('gifInfo').textContent='Preview ready hai. Size: '+Math.round(file.size/1024)+' KB';$('publishGif').disabled=false}
-    if(kind==='emojis'){$('emojiPreview').src=url;$('emojiPreview').classList.remove('hidden');$('emojiInfo').textContent='Preview ready hai. Size: '+Math.round(file.size/1024)+' KB';$('publishEmoji').disabled=false}
-    setStatus('File ready hai, preview dekh kar publish karo.','ok');
-  }catch(e){prepared[kind]=null;setStatus(e.message,'err')}
+async function prepareOne(kind,file){
+  let url;
+  if(kind==='songs'){
+    if(!(/\.ogg$/i.test(file.name)||file.type==='audio/ogg'))throw new Error('Song OGG format me dalo. MP3 mod me nahi chalega.');
+    if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
+    url=await readDataUrl(file);
+  }else url=await imageData(file);
+  if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
+  return {url,file,name:baseName(file.name)||'Bina naam'};
 }
-$('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files[0]));
-$('songFile').addEventListener('change',e=>prepare('songs',e.target.files[0]));
-$('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files[0]));
-async function publish(kind,nameId,symbol=''){
-  const p=prepared[kind];if(!p)return setStatus('Pehle file choose karo.','err');
-  const name=$(nameId).value.trim();if(!name)return setStatus('Naam dalo.','err');
-  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function prepare(kind,files){
+  files=[...files];if(!files.length)return;
   try{
-    await saveAdmin(n=>{n.content[kind]=n.content[kind]||{};n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()}},
-      name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');
-    prepared[kind]=null;
+    setStatus(files.length+' file ready ho rahi hain...','ok');
+    const items=[];
+    for(const file of files)items.push(await prepareOne(kind,file));
+    if(kind==='songs'){
+      const {url,file}=items[0];prepared.songs={url,file};
+      if(!$('songName').value.trim())$('songName').value=items[0].name;
+      $('songPreview').src=url;$('songPreview').classList.remove('hidden');
+      $('songInfo').textContent='Preview sun lo, phir publish karo. Size: '+Math.round(file.size/1024)+' KB';
+      $('publishSong').disabled=false;
+    }else{
+      prepared[kind]=items;
+      const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
+      pre.src=items[0].url;pre.classList.remove('hidden');
+      info.textContent=items.length+' file ready: '+items.map(i=>i.name).join(', ');
+      $(kind==='gifs'?'publishGif':'publishEmoji').disabled=false;
+    }
+    setStatus(items.length+' file ready hai, preview dekh kar publish karo.','ok');
+  }catch(e){prepared[kind]=kind==='songs'?null:[];setStatus(e.message,'err')}
+}
+$('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files));
+$('songFile').addEventListener('change',e=>prepare('songs',e.target.files[0]));
+$('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files));
+async function publish(kind,nameId,symbol=''){
+  if(kind==='songs'){
+    const p=prepared.songs;if(!p)return setStatus('Pehle file choose karo.','err');
+    const name=$(nameId).value.trim()||baseName(p.file.name);if(!name)return setStatus('Naam dalo.','err');
+    const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    try{await saveAdmin(n=>{n.content.songs=n.content.songs||{};n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()}},name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');prepared.songs=null;}
+    catch(e){setStatus(e.message,'err')}
+    return;
+  }
+  const items=prepared[kind];if(!items.length)return setStatus('Pehle file choose karo.','err');
+  const typed=$(nameId).value.trim();
+  try{
+    await saveAdmin(n=>{
+      n.content[kind]=n.content[kind]||{};
+      items.forEach((p,i)=>{
+        const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
+        const name=(items.length===1&&typed)?typed:p.name;
+        n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
+      });
+    },items.length+' file publish ho gayi. Sabke mod me NEW label ke saath dikhengi.');
+    prepared[kind]=[];$(nameId).value='';
   }catch(e){setStatus(e.message,'err')}
 }
 $('publishGif').onclick=()=>publish('gifs','gifName');
