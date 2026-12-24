@@ -32437,7 +32437,7 @@ run();
 
 
 
-module.exports = Module;
+if (typeof module !== 'undefined' && module.exports) module.exports = Module;
 
 
 
