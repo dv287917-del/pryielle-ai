@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
 <title>FriendChat Admin Panel</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
@@ -44,7 +44,7 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 <main>
   <section id="lock" class="card lockwrap">
     <h2>Password dalo</h2>
-    <p class="small muted">Panel v5 — converter panel ke andar embedded hai, alag file load nahi hoti.</p>
+    <p class="small muted">Panel v7 — Reels API, ek saath bahut song convert, converter panel ke andar hai.</p>
     <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
     <label for="password">Secret key / Password</label>
     <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
@@ -136,11 +136,11 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 
     <section class="card">
       <h2>Song direct upload</h2>
-      <p><b>MP3, WAV, M4A ya video (MP4/WebM/MOV)</b> dalo — panel khud audio nikal kar <b>OGG</b> me convert karke upload karega. OGG dalo to waisi hi jayegi.</p>
+      <p><b>Ek saath bahut saari MP3, WAV, M4A ya video (MP4/WebM/MOV)</b> select karo — panel ek-ek karke sabko audio nikal kar <b>OGG</b> me convert karega, phir ek hi Publish me sab jayengi. Naam file se apne aap banenge. OGG dalo to waisi hi jayegi.</p>
       <label for="songName">Song naam</label>
       <input id="songName" placeholder="Jaise: Party song">
       <label for="songFile">Song / video file (MP3, video, OGG…)</label>
-      <input id="songFile" type="file">
+      <input id="songFile" type="file" multiple>
       <div class="small muted">File grey nahi hogi — MP3/video jo bhi select karo, panel khud check karke OGG bana dega. Converter panel ke andar hai (v5), alag file load nahi hoti.</div>
       <audio id="songPreview" controls class="hidden"></audio>
       <div id="songInfo" class="small muted"></div>
@@ -160,6 +160,31 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
       <div id="emojiInfo" class="small muted"></div>
       <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Sabke liye emoji publish karo</button>
       <h3>Mod me lage emoji</h3><div id="emojiList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Reels <span class="pill">NEW</span></h2>
+      <p>Mod me <b>Reels</b> button se reels chalengi — scroll button / 2 finger scroll, upar <b>X</b> se bahar, <b>Comments</b> dekhna aur likhna, aur dost ke saath <b>feed connect</b> (ek scroll kare to dusre ki bhi wahi reel). Sirf current reel load hoti hai, isliye lag nahi hoga.</p>
+      <p><b>API yahan dalo:</b> API ka https link dalo jo JSON de — ya to seedhi list <code>[{...}]</code> ya <code>{"reels":[...]}</code>. Har reel me: <code>title, caption, category, media</code> (https GIF/photo link), <code>audio</code> (https OGG link, optional), <code>comments</code> (optional list). MP4 video mod nahi chala sakta — reel GIF/photo + OGG audio se chalti hai, quality original link wali rahegi.</p>
+      <p class="small muted">Category ke naam jaise: baddie, aesthetic, funny, dark, facts, Switzerland, natural, dark weather. Dhyan do: API link mod tak jata hai, isliye secret key wali API ka link yahan mat dalo.</p>
+      <label for="reelsApi">Reels API URL (https)</label>
+      <input id="reelsApi" inputmode="url" placeholder="https://.../reels.json">
+      <label for="reelsCats">Categories (comma se alag)</label>
+      <input id="reelsCats" placeholder="baddie, aesthetic, funny, dark, facts, Switzerland, natural, dark weather">
+      <button id="saveReelsApi" style="width:100%;margin-top:14px">Reels API save karo</button>
+      <h3>Ya seedhi reel add karo</h3>
+      <label for="reelTitle">Reel title</label>
+      <input id="reelTitle" placeholder="Jaise: Switzerland snow">
+      <label for="reelCaption">Caption</label>
+      <input id="reelCaption" placeholder="Chhota sa caption">
+      <label for="reelCategory">Category</label>
+      <input id="reelCategory" placeholder="Jaise: Switzerland">
+      <label for="reelMedia">GIF / photo link (https)</label>
+      <input id="reelMedia" inputmode="url" placeholder="https://.../reel.gif">
+      <label for="reelAudio">Audio OGG link (optional, https)</label>
+      <input id="reelAudio" inputmode="url" placeholder="https://.../sound.ogg">
+      <button id="publishReel" style="width:100%;margin-top:14px">Reel publish karo</button>
+      <h3>Panel wali reels</h3><div id="reelList"></div>
     </section>
 
     <section class="card">
@@ -32683,7 +32708,7 @@ const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.a
 const $=id=>document.getElementById(id);
 let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
 let state={config:{},content:{},presence:{}};
-let prepared={gifs:[],songs:null,emojis:[]};
+let prepared={gifs:[],songs:[],emojis:[]};
 let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
 
 function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
@@ -32734,7 +32759,7 @@ function renderList(kind,el){
   if(!items.length){box.textContent='Abhi kuch add nahi hai.';return}
   items.forEach(it=>{
     const d=document.createElement('div');d.className='item';
-    const url=escUrl(it.url);
+    const url=escUrl(it.url||it.media);
     if(url&&kind!=='songs'){const img=document.createElement('img');img.src=url;img.alt='';d.append(img)}
     const g=document.createElement('div');g.className='grow';
     const isNew=it.addedAt&&Date.now()-it.addedAt<7*864e5;
@@ -32752,7 +32777,9 @@ function render(){
   $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
   $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
   if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
-  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderList('reels','reelList');renderThemes();
+  if(document.activeElement!==$('reelsApi'))$('reelsApi').value=c.reelsApi||'';
+  if(document.activeElement!==$('reelsCats'))$('reelsCats').value=c.reelsCats||'';
 }
 function showPanel(){
   $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
@@ -32786,7 +32813,7 @@ $('unlock').onclick=async()=>{
   $('unlock').disabled=true;setLock('Password check ho raha hai…','');
   try{
     await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
-    showPanel();await loadAll();
+    showPanel();await loadAll();loadVorbis().catch(()=>{});
   }catch(e){
     failures++;setLock(e.message+(failures>=3?' Thodi der ruk kar phir try karo.':''));
     if(failures>=3){$('unlock').disabled=true;setTimeout(()=>$('unlock').disabled=false,15000)}
@@ -32805,6 +32832,22 @@ $('saveControl').onclick=async()=>{
 };
 $('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert bhej diya.')}catch(e){setStatus(e.message,'err')}};
 $('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert band kar diya.')}catch(e){setStatus(e.message,'err')}};
+$('saveReelsApi').onclick=async()=>{
+  const url=$('reelsApi').value.trim();
+  if(url&&!url.startsWith('https://'))return setStatus('Reels API link https:// se shuru hona chahiye.','err');
+  try{await saveAdmin(n=>{n.config.reelsApi=url;n.config.reelsCats=$('reelsCats').value.trim()},'Reels API save ho gayi. Mod me Reels button dabao.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('publishReel').onclick=async()=>{
+  const media=$('reelMedia').value.trim(),audio=$('reelAudio').value.trim();
+  if(!media.startsWith('https://'))return setStatus('Reel ka GIF/photo link https:// se shuru hona chahiye.','err');
+  if(audio&&!audio.startsWith('https://'))return setStatus('Audio link https:// se shuru hona chahiye.','err');
+  const item={name:$('reelTitle').value.trim()||'Reel',title:$('reelTitle').value.trim()||'Reel',
+    caption:$('reelCaption').value.trim(),category:$('reelCategory').value.trim(),
+    media:media,audio:audio,addedAt:Date.now()};
+  try{await saveAdmin(n=>{n.content.reels=n.content.reels||{};n.content.reels['r'+Date.now()]=item},'Reel publish ho gayi. Mod me Reels button dabao.')}
+  catch(e){setStatus(e.message,'err')}
+};
 $('saveUpdate').onclick=async()=>{
   const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('Update link https:// se shuru hona chahiye.','err');
   if($('minVersion').value.trim()&&!confirm('Force update ON hoga. Purane version wale mod use nahi kar payenge. Pakka?'))return;
@@ -32827,8 +32870,14 @@ async function imageData(file,maxSide){
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
 // Converter panel ke ANDAR embed hai (neeche text block me) - alag file load/cache ka jhanjhat khatm.
+let vorbisPromise=null;
 async function loadVorbis(){
   if(window.FriendChatVorbis)return;
+  if(vorbisPromise)return vorbisPromise;
+  vorbisPromise=loadVorbisOnce().catch(e=>{vorbisPromise=null;throw e});
+  return vorbisPromise;
+}
+async function loadVorbisOnce(){
   const el=document.getElementById('vorbisEncoderSrc');
   if(!el||!el.textContent)throw new Error('Converter panel me nahi mila. Page refresh karke dobara file choose karo.');
   const src=el.textContent;
@@ -32843,10 +32892,7 @@ async function loadVorbis(){
     });
     return;
   }catch(e1){
-    // Dusra tareeka: wahi embed code seedha chalao.
-    try{(0,eval)(src)}catch(e2){
-      throw new Error('Converter chalu nahi hua ('+e2.message+'). Page refresh karke dobara file choose karo.');
-    }
+    throw new Error('Converter load nahi hua ('+e1.message+'). Page refresh karke dobara file choose karo.');
   }
   if(!window.FriendChatVorbis)throw new Error('Converter chalu nahi hua. Page refresh karke dobara file choose karo.');
 }
@@ -32859,12 +32905,19 @@ async function songToOgg(file){
   if(file.size>120000000)throw new Error('File 120 MB se badi hai. Chhoti file dalo.');
   setStatus('Audio nikal raha hai… (MP3/video se)','ok');$('songInfo').textContent='Audio nikal raha hai… rukho, convert hote hi publish button chal jayega.';
   let audio;
+  const raw=await file.arrayBuffer();
   try{
-    const raw=await file.arrayBuffer();
     const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
-    audio=await ctx.decodeAudioData(raw);
-  }catch(e){
-    throw new Error('Is file se audio nahi nikla. MP3, WAV, M4A ya MP4/WebM video dal kar dekho.');
+    audio=await ctx.decodeAudioData(raw.slice(0));
+  }catch(e1){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      const ctx2=new AC();
+      audio=await ctx2.decodeAudioData(raw.slice(0));
+      ctx2.close();
+    }catch(e2){
+      throw new Error(file.name+' se audio nahi nikla. MP3, WAV, M4A ya MP4/WebM video dal kar dekho.');
+    }
   }
   if(audio.duration>900)throw new Error('Gana 15 minute se lamba hai. Chhota dalo.');
   await loadVorbis();
@@ -32905,13 +32958,20 @@ async function prepare(kind,filesInput){
   $(infoId[kind]).textContent=kind==='songs'?'Convert ho raha hai… rukho, ho jate hi publish button chal jayega.':'File ready ho rahi hai… rukho.';
   try{
     setStatus(files.length+' file ready ho rahi hain...','ok');
-    const items=[];
-    for(const file of files)items.push(await prepareOne(kind,file));
+    const items=[],failed=[];
+    for(let i=0;i<files.length;i++){
+      const file=files[i];
+      if(kind==='songs')$(infoId[kind]).textContent='Convert ho raha hai '+(i+1)+'/'+files.length+': '+file.name+' — rukho.';
+      try{items.push(await prepareOne(kind,file))}
+      catch(e){failed.push(e.message)}
+    }
+    if(!items.length)throw new Error(failed.join(' ')||'Koi file ready nahi hui.');
     if(kind==='songs'){
-      const {url,file}=items[0];prepared.songs={url,file};
-      if(!$('songName').value.trim())$('songName').value=items[0].name;
-      $('songPreview').src=url;$('songPreview').classList.remove('hidden');
-      $('songInfo').textContent='Ho gaya! Preview sun lo, phir neeche publish dabao. Ye OGG ban kar jayega.';
+      prepared.songs=items;
+      if(items.length===1&&!$('songName').value.trim())$('songName').value=items[0].name;
+      $('songPreview').src=items[0].url;$('songPreview').classList.remove('hidden');
+      $('songInfo').textContent=items.length+' song OGG ban gaye: '+items.map(i=>i.name).join(', ')
+        +(failed.length?' | Nahi hue: '+failed.join(' '):'')+' — ab publish dabao, sab ek saath jayenge.';
     }else{
       prepared[kind]=items;
       const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
@@ -32921,7 +32981,7 @@ async function prepare(kind,filesInput){
     btn.textContent=publishLabel[kind];btn.disabled=false;
     setStatus(items.length+' file ready hai, preview dekh kar publish karo.','ok');
   }catch(e){
-    prepared[kind]=kind==='songs'?null:[];
+    prepared[kind]=[];
     btn.textContent=publishLabel[kind];btn.disabled=true;
     $(infoId[kind]).textContent='Nahi hua: '+e.message+' Dobara file choose karke dekho.';
     setStatus(e.message,'err');
@@ -32936,11 +32996,18 @@ async function publish(kind,nameId,symbol=''){
   btn.disabled=true;btn.textContent='Publish ho raha hai… rukho';
   try{
     if(kind==='songs'){
-      const p=prepared.songs;if(!p)throw new Error('Pehle file choose karo, convert ho jane do, phir publish dabao.');
-      const name=$(nameId).value.trim()||baseName(p.file.name);if(!name)throw new Error('Naam dalo.');
-      const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-      await saveAdmin(n=>{n.content.songs=n.content.songs||{};n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()}},name+' publish ho gaya. Sabke mod me NEW label ke saath dikhega.');
-      prepared.songs=null;$('songInfo').textContent=name+' publish ho gaya. Sabke mod me dikhega.';
+      const items=prepared.songs;if(!items.length)throw new Error('Pehle file choose karo, convert ho jane do, phir publish dabao.');
+      const typed=$(nameId).value.trim();
+      await saveAdmin(n=>{
+        n.content.songs=n.content.songs||{};
+        items.forEach((p,i)=>{
+          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
+          const name=(items.length===1&&typed)?typed:p.name;
+          n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()};
+        });
+      },items.length+' song publish ho gaye. Sabke mod me NEW label ke saath dikhenge.');
+      prepared.songs=[];$(nameId).value='';
+      $('songInfo').textContent=items.length+' song publish ho gaye. Sabke mod me dikhenge.';
     }else{
       const items=prepared[kind];if(!items.length)throw new Error('Pehle file choose karo.');
       const typed=$(nameId).value.trim();
@@ -32957,7 +33024,7 @@ async function publish(kind,nameId,symbol=''){
     btn.textContent=publishLabel[kind];btn.disabled=true;
   }catch(e){
     btn.textContent=publishLabel[kind];
-    btn.disabled=kind==='songs'?!prepared.songs:!prepared[kind].length;
+    btn.disabled=!prepared[kind].length;
     $(infoId[kind]).textContent='Publish nahi hua: '+e.message;
     setStatus(e.message,'err');
   }
