@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
@@ -11,186 +11,210 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
 <title>FriendChat Admin Panel</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
-header{background:linear-gradient(135deg,#4c0519,#881337);color:#fff;padding:22px 18px;border-radius:0 0 24px 24px}
-h1{margin:0;font-size:28px}.sub{opacity:.9;margin-top:6px;line-height:1.45}.made{font-weight:800;color:#fecdd3;margin-top:10px}
-main{max-width:760px;margin:auto;padding:16px 14px 40px}.card{background:#fff;border:1px solid #fed7aa;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #7c2d1214}
-h2{margin:0 0 8px;font-size:21px}h3{margin:18px 0 8px}p{line-height:1.5}.muted{color:#7c2d12}.small{font-size:13px}
-label{display:block;font-weight:750;margin:14px 0 6px}input,textarea,select{width:100%;font:inherit;padding:13px;border:1.5px solid #fdba74;border-radius:13px;background:#fff;color:#431407}
-input[type=file]{padding:18px 12px;background:#fff1f2;border:2px dashed #e11d48;font-weight:750;min-height:64px}
-button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 18px;background:#e11d48;color:#fff;cursor:pointer;min-height:52px}
-button.secondary{background:#fff1f2;color:#881337;border:1.5px solid #fda4af}button.dark{background:#4c0519}button:disabled{opacity:.45}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.status{padding:12px;border-radius:13px;background:#ffedd5;margin:12px 0;line-height:1.45;white-space:pre-wrap}
-.ok{background:#dcfce7}.err{background:#fee2e2}.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#ffe4e6;color:#881337;font-weight:800;font-size:12px}
-.item{display:flex;gap:12px;align-items:center;border-top:1px solid #ffedd5;padding:12px 0}.item img{width:58px;height:58px;object-fit:cover;border-radius:12px;background:#fff1f2}
-.item .grow{flex:1;min-width:0;overflow-wrap:anywhere}.item button{padding:9px 12px;min-height:42px}.preview{max-width:220px;max-height:220px;border-radius:16px;display:block;margin:12px 0}
-audio{width:100%;margin:10px 0}.switch{display:flex;align-items:center;gap:12px;font-weight:800;margin:14px 0}.switch input{width:26px;height:26px;accent-color:#e11d48}
-.lockwrap{max-width:520px;margin:24px auto}.warn{background:#fff1f2;border:1px solid #fda4af}
-.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.colors label{margin:8px 0 4px}
-input[type=color]{height:52px;padding:6px;cursor:pointer}
-.tprev{border-radius:16px;overflow:hidden;border:1px solid #fed7aa;margin:14px 0}
-.tprev .th{color:#fff;font-weight:800;padding:12px 14px}
-.tprev .tb{padding:14px}.tprev .bub{max-width:75%;padding:9px 12px;border-radius:14px;margin:8px 0;line-height:1.4}
-.tprev .mine{margin-left:auto;color:#fff}.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:4px;border:1px solid #0002}
-.cropwrap{position:relative;display:inline-block;max-width:320px;margin:12px 0;touch-action:none;cursor:crosshair}
-.cropwrap img{max-width:100%;max-height:320px;border-radius:16px;display:block;margin:0}
-.cropbox{position:absolute;border:2px dashed #e11d48;background:#e11d4826;display:none;pointer-events:none}
-@media(max-width:520px){h1{font-size:25px}.card{padding:16px}button{width:100%}.item button{width:auto}}
+:root{--ink:#171a3d;--mut:#5b608a;--bg:#f1f3ff;--card:#fff;--line:#dde0f5;--ac:#4f46e5;--soft:#eef0ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{background:var(--ink);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 18px 20px;border-bottom:6px solid;border-image:linear-gradient(90deg,#4f46e5 25%,#ea580c 25% 50%,#c026d3 50% 75%,#0d9488 75%) 1}
+h1,.sub,.made{max-width:760px;margin:0 auto}h1{font-size:26px;letter-spacing:-.02em}.sub{color:#c7caf0;font-size:13px}.made{color:#f0abfc;font-size:12px;font-weight:700;margin-top:6px}
+main{max-width:790px;margin:auto;padding:16px 14px calc(100px + env(safe-area-inset-bottom))}
+[data-tab=control]{--ac:#c2410c;--soft:#fff3e9}[data-tab=look]{--ac:#a21caf;--soft:#fceffd}[data-tab=media]{--ac:#0f766e;--soft:#e8faf6}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--ac);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 10px 26px #171a3d12}
+h2{margin:0 0 10px;font-size:19px;color:var(--ac)}h3{margin:22px 0 6px;font-size:15px}.muted{color:var(--mut)}.small{font-size:13px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+input:focus,textarea:focus{border-color:var(--ac);background:#fff}:focus-visible{outline:3px solid #4f46e566;outline-offset:2px}
+input[type=file]{border:2px dashed var(--ac);padding:18px 12px}input[type=color]{height:52px;padding:6px;cursor:pointer}
+button{font:inherit;font-weight:750;min-height:48px;padding:12px 18px;border:1.5px solid transparent;border-radius:10px;background:var(--ac);color:#fff;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--ac);border-color:var(--ac)}button.dark{background:var(--ink)}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.status{padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin:12px 0;white-space:pre-wrap}
+.status.ok{background:#dcfce7;border-color:#86efac}.status.err{background:#ffe4e6;border-color:#fda4af}.hidden{display:none!important}
+#status{position:sticky;top:8px;z-index:5;max-height:30vh;overflow:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--ac);font-size:12px;font-weight:800}
+.item{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0;content-visibility:auto;contain-intrinsic-size:auto 70px}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:10px;background:var(--soft)}.item .grow{flex:1;min-width:0;overflow-wrap:anywhere}.item button{min-height:40px;padding:8px 12px}
+.preview{max-width:220px;max-height:220px;border-radius:12px;display:block;margin:12px 0}audio{width:100%;margin:10px 0}
+.switch{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:12px}.switch input{width:24px;height:24px;flex:none;accent-color:var(--ac)}
+.lockwrap{max-width:480px;margin:20px auto}.warn{--ac:#be123c;--soft:#fff1f3}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tprev{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}.tprev .th{color:#fff;font-weight:800;padding:12px 14px}.tprev .tb{padding:14px}.tprev .bub{max-width:75%;padding:9px 12px;border-radius:14px;margin:8px 0}.tprev .mine{margin-left:auto;color:#fff}
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:4px;border:1px solid #0002}
+.cropwrap{position:relative;display:inline-block;max-width:320px;margin:12px 0;touch-action:none;cursor:crosshair}.cropwrap img{display:block;max-width:100%;max-height:320px;border-radius:12px}.cropbox{position:absolute;display:none;pointer-events:none;border:2px dashed #e11d48;background:#e11d4826}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.tiles button{text-align:left;padding:16px;min-width:0;overflow-wrap:anywhere;background:#4338ca}
+.tiles button:nth-child(2){background:#c2410c}.tiles button:nth-child(3){background:#be123c}.tiles button:nth-child(4){background:#a21caf}.tiles button.on{outline:4px solid #facc15}
+.tiles small{display:block;font-weight:600;opacity:.9}.tiles b{font-size:24px}
+.waves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.waves button{padding:8px}.waves button[aria-pressed=true]{background:var(--ac);color:#fff}#wave{width:100%;height:90px;background:var(--ink);border-radius:12px}
+nav{position:fixed;inset:auto 0 0;z-index:6;display:flex;justify-content:center;gap:6px;background:var(--ink);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:180px;background:none;color:#c7caf0;padding:8px}nav [data-go=home]{--c:#4f46e5}nav [data-go=control]{--c:#c2410c}nav [data-go=look]{--c:#a21caf}nav [data-go=media]{--c:#0f766e}nav button[aria-current=true]{background:var(--c);color:#fff}
+#panel[data-view=home]>[data-tab]:not([data-tab=home]),#panel[data-view=control]>[data-tab]:not([data-tab=control]),#panel[data-view=look]>[data-tab]:not([data-tab=look]),#panel[data-view=media]>[data-tab]:not([data-tab=media]){display:none}
 </style>
 </head>
 <body>
 <header>
   <h1>FriendChat Admin Panel</h1>
-  <div class="sub">Browser panel — active users, shutdown, maintenance, alert, custom theme, GIF, song aur emoji yahin se control karo.</div>
+  <div class="sub">Manage users, mod controls, themes and media.</div>
   <div class="made">Made By Pryielle !</div>
 </header>
 <main>
   <section id="lock" class="card lockwrap">
-    <h2>Password dalo</h2>
-    <p class="small muted">Panel v11 — YouTube/Reels section pura hata diya. GIF/photo crop (khinch kar) aur background hatao toggle (default band, sirf kinare wala background hatega).</p>
-    <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
-    <label for="password">Secret key / Password</label>
-    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
+    <h2>Sign in</h2>
+    <p class="small muted">Panel v12 — new design.</p>
+    
+    <p>Your <b>secret key</b> is the panel password. It is not stored in this page or saved on the server.</p>
+    <label for="password">Secret key</label>
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your secret key">
     <div class="row" style="margin-top:10px">
-      <button id="showPassword" type="button" class="secondary">Key dikhao</button>
-      <div id="keyCount" class="status" style="margin:0">Key 48 character ki hoti hai.</div>
+      <button id="showPassword" type="button" class="secondary">Show key</button>
+      <div id="keyCount" class="status" style="margin:0">The key is 48 characters long.</div>
     </div>
     <div id="lockStatus" class="status hidden"></div>
-    <button id="unlock" style="width:100%;margin-top:14px">Panel kholo</button>
-    <p class="small muted">Galat password par panel nahi khulega. Page ka code badal kar bhi koi control nahi kar sakta, kyunki har change Firebase rules me secret key se check hota hai.</p>
+    <button id="unlock" style="width:100%;margin-top:14px">Unlock panel</button>
+    <p class="small muted">Every change is verified against your secret key by the Firebase rules.</p>
   </section>
 
-  <div id="panel" class="hidden">
+  <div id="panel" class="hidden" data-view="home">
     <div class="row">
-      <button id="refresh" class="secondary">Refresh karo</button>
-      <button id="lockBtn" class="dark">Lock karo</button>
+      <button id="refresh" class="secondary">Refresh</button>
+      <button id="lockBtn" class="dark">Lock</button>
     </div>
-    <div id="status" class="status">Panel khul gaya.</div>
+    <div id="status" class="status">Panel unlocked.</div>
 
-    <section class="card">
+    <div class="tiles" data-tab="home">
+<button type="button" data-go="home"><small>Online</small><b id="sumOnline">0</b></button>
+<button type="button" data-go="control" id="tileMod"><small>Mod status</small><b id="sumMod">—</b></button>
+<button type="button" data-go="control"><small>Latest alert</small><b id="sumAlert">—</b></button>
+<button type="button" data-go="look"><small>Theme</small><b id="sumTheme">—</b></button>
+</div>
+<section class="card" data-tab="home">
       <h2>Active Users <span id="onlinePill" class="pill">0 online</span></h2>
-      <p id="rooms" class="muted">Rooms load ho rahe hain…</p>
+      <p id="rooms" class="muted">Loading rooms…</p>
       <div id="users"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="control">
       <h2>Mod Control</h2>
       <label class="switch"><input id="shutdown" type="checkbox"> Mod Shutdown</label>
-      <label class="switch"><input id="maintenance" type="checkbox"> Under Maintenance (pura block)</label>
+      <label class="switch"><input id="maintenance" type="checkbox"> Maintenance mode (blocks the mod)</label>
       <label for="maintenanceMessage">Maintenance message</label>
-      <input id="maintenanceMessage" placeholder="Jaise: Thodi der me wapas aayega">
-      <button id="saveControl" style="width:100%;margin-top:16px">Control save karo</button>
+      <input id="maintenanceMessage" placeholder="Example: Back shortly">
+      <button id="saveControl" style="width:100%;margin-top:16px">Save controls</button>
     </section>
 
 
-    <section class="card" id="themeCard">
+    <section class="card" data-tab="look">
+<h2>Wave style</h2>
+<p class="small muted">Choose a design; it is saved for all users. Requires a mod version with wave style support.</p>
+<canvas id="wave" width="600" height="90" aria-label="Wave preview"></canvas>
+<div class="waves"><button type="button" class="secondary" data-wave="bars">Bars</button><button type="button" class="secondary" data-wave="smooth">Smooth Line</button><button type="button" class="secondary" data-wave="pulse">Pulse Dots</button></div>
+</section>
+<section class="card" id="themeCard" data-tab="look">
       <h2>Custom Theme <span class="pill">NEW</span></h2>
-      <p>Apne rang chuno, preview dekho, phir <b>Sab par lagao</b> dabao — lagbhag 3 second me sabke mod ka theme badal jayega. Jab man kare naya laga sakti ho, ya <b>Band karo</b> se sab apne purane theme par wapas aa jayenge. <b>Theme list me add karo</b> se theme mod ki Change Theme list me bhi aa jayega, dost khud bhi chun sakenge.</p>
-      <div id="themeState" class="status">Custom theme abhi band hai.</div>
-      <label for="themeName">Theme naam</label>
-      <input id="themeName" placeholder="Jaise: Gulabi Saaf">
+      <p>Pick colors, check the preview, then apply to everyone. Changes appear in about 3 seconds. Add to theme list lets friends select it themselves.</p>
+      <div id="themeState" class="status">Custom theme is off.</div>
+      <label for="themeName">Theme name</label>
+      <input id="themeName" placeholder="Example: Clean Rose">
       <div class="colors">
-        <div><label for="thHeader">Header rang</label><input id="thHeader" type="color" value="#d62852"></div>
-        <div><label for="thBg">Background rang</label><input id="thBg" type="color" value="#fff8ee"></div>
-        <div><label for="thMine">Meri chat bubble</label><input id="thMine" type="color" value="#d62852"></div>
-        <div><label for="thOther">Dost ki bubble</label><input id="thOther" type="color" value="#ffe4eb"></div>
-        <div><label for="thText">Text rang</label><input id="thText" type="color" value="#431822"></div>
-        <div><label for="thAccent">Accent rang</label><input id="thAccent" type="color" value="#d62852"></div>
+        <div><label for="thHeader">Header</label><input id="thHeader" type="color" value="#d62852"></div>
+        <div><label for="thBg">Background</label><input id="thBg" type="color" value="#fff8ee"></div>
+        <div><label for="thMine">Your chat bubble</label><input id="thMine" type="color" value="#d62852"></div>
+        <div><label for="thOther">Friend bubble</label><input id="thOther" type="color" value="#ffe4eb"></div>
+        <div><label for="thText">Text</label><input id="thText" type="color" value="#431822"></div>
+        <div><label for="thAccent">Accent</label><input id="thAccent" type="color" value="#d62852"></div>
       </div>
       <div class="tprev">
         <div class="th" id="tpHeader">Pryielle Chats &nbsp;·&nbsp; Made By Pryielle !</div>
         <div class="tb" id="tpBody">
-          <div class="bub" id="tpOther">Dost: bhai kaha hai tu?</div>
-          <div class="bub mine" id="tpMine">Pryielle: main aa rahi hoon, ruk</div>
+          <div class="bub" id="tpOther">Friend: Where are you?</div>
+          <div class="bub mine" id="tpMine">Pryielle: On my way, wait for me</div>
         </div>
       </div>
       <div class="row">
-        <button id="applyTheme">Sab par lagao</button>
-        <button id="stopTheme" class="secondary">Band karo</button>
+        <button id="applyTheme">Apply to everyone</button>
+        <button id="stopTheme" class="secondary">Turn off</button>
       </div>
-      <button id="addTheme" class="dark" style="width:100%;margin-top:10px">Theme list me add karo</button>
-      <h3>Panel wale theme</h3><div id="themeList"></div>
+      <button id="addTheme" class="dark" style="width:100%;margin-top:10px">Add to theme list</button>
+      <h3>Saved themes</h3><div id="themeList"></div>
     </section>
 
-    <section class="card">
-      <h2>Alert bhejo</h2>
+    <section class="card" data-tab="control">
+      <h2>Send alert</h2>
       <label for="alertTitle">Alert title</label>
       <input id="alertTitle" placeholder="Admin Alert">
       <label for="alertMessage">Alert message</label>
-      <textarea id="alertMessage" rows="3" placeholder="Sabko kya dikhana hai?"></textarea>
+      <textarea id="alertMessage" rows="3" placeholder="What should everyone see?"></textarea>
       <div class="row" style="margin-top:14px">
-        <button id="sendAlert">Alert bhejo</button>
-        <button id="stopAlert" class="secondary">Alert band karo</button>
+        <button id="sendAlert">Send alert</button>
+        <button id="stopAlert" class="secondary">Stop alert</button>
       </div>
     </section>
 
-    <section class="card">
-      <h2>GIF direct upload</h2>
-      <p>Ek saath bahut saari GIF/photo select kar sakti ho. Sabke naam file se apne aap ban jayenge, ek hi baar me sab publish ho jayengi. Crop/background na lagao to GIF jaisi upload karogi waisi hi original quality me jayegi — koi compress/chhota nahi hoga. Har file 8 MB tak chalegi.</p>
-      <label for="gifName">GIF naam</label>
-      <input id="gifName" placeholder="Jaise: Hasna">
+    <section class="card" data-tab="media">
+      <h2>Upload GIFs</h2>
+      <p>Select one or many GIFs or photos. Names come from the file names. Up to 8 MB per file; originals are kept unless you crop or remove the background.</p>
+      <label for="gifName">GIF name</label>
+      <input id="gifName" placeholder="Example: Laughing">
       <label for="gifFile">GIF / photo file</label>
       <input id="gifFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
-      <label class="switch"><input type="checkbox" id="gifBg"> Background hatao <span class="small muted">(default band — ON karne par sirf kinare se juda background hatega, andar ke safed hisse jaise aankhein safe rahenge)</span></label>
+      <label class="switch"><input type="checkbox" id="gifBg"> Remove background <span class="small muted">(edges only)</span></label>
       <div class="cropwrap hidden" id="gifCropWrap"><img id="gifPreview" alt="GIF preview"><div class="cropbox" id="gifCropBox"></div></div>
-      <p class="small muted">Preview par ungli/mouse khinch kar crop chuno, phir <b>Crop lagao</b> dabao. Crop na chuno aur background band rakho to file original quality me jayegi. Crop/background lagane par lamba side 384px rahega, aspect ratio wahi; GIF ke saare frame aur delay bachenge. Ek saath kai file hon to crop sab par wahi hisaab se lagega.</p>
-      <div class="row"><button id="gifCropApply" class="secondary" type="button">Crop lagao</button><button id="gifCropClear" class="secondary" type="button">Crop hatao</button></div>
+      <p class="small muted">Drag on the preview to select an area, then apply. Edited files are resized to 384px on the long side. The same crop applies to all selected files.</p>
+      <div class="row"><button id="gifCropApply" class="secondary" type="button">Apply crop</button><button id="gifCropClear" class="secondary" type="button">Clear crop</button></div>
 
       <div id="gifInfo" class="small muted"></div>
-      <button id="publishGif" disabled style="width:100%;margin-top:14px">Sabke liye GIF publish karo</button>
-      <h3>Mod me lagi GIF</h3><div id="gifList"></div>
+      <button id="publishGif" disabled style="width:100%;margin-top:14px">Publish GIFs</button>
+      <h3>Published GIFs</h3><div id="gifList"></div>
     </section>
 
-    <section class="card">
-      <h2>Song direct upload</h2>
-      <p><b>Ek saath bahut saari MP3, WAV, M4A ya video (MP4/WebM/MOV)</b> select karo — panel ek-ek karke sabko audio nikal kar <b>OGG</b> me convert karega, phir ek hi Publish me sab jayengi. Naam file se apne aap banenge. OGG dalo to waisi hi jayegi.</p>
-      <label for="songName">Song naam</label>
-      <input id="songName" placeholder="Jaise: Party song">
-      <label for="songFile">Song / video file (MP3, video, OGG…)</label>
+    <section class="card" data-tab="media">
+      <h2>Upload songs</h2>
+      <p>Select MP3, WAV, M4A, OGG or video files. Audio is converted to OGG automatically.</p>
+      <label for="songName">Song name</label>
+      <input id="songName" placeholder="Example: Party song">
+      <label for="songFile">Song or video file</label>
       <input id="songFile" type="file" multiple>
-      <div class="small muted">File grey nahi hogi — MP3/video jo bhi select karo, panel khud check karke OGG bana dega. Converter panel ke andar hai (v9), alag file load nahi hoti.</div>
+      
       <audio id="songPreview" controls class="hidden"></audio>
       <div id="songInfo" class="small muted"></div>
-      <button id="publishSong" disabled style="width:100%;margin-top:14px">Sabke liye song publish karo</button>
-      <h3>Mod me lage song</h3><div id="songList"></div>
+      <button id="publishSong" disabled style="width:100%;margin-top:14px">Publish songs</button>
+      <h3>Published songs</h3><div id="songList"></div>
     </section>
 
-    <section class="card">
-      <h2>Custom Emoji direct upload</h2>
-      <label for="emojiName">Emoji naam</label>
-      <input id="emojiName" placeholder="Jaise: dil">
+    <section class="card" data-tab="media">
+      <h2>Upload emojis</h2>
+      <label for="emojiName">Emoji name</label>
+      <input id="emojiName" placeholder="Example: heart">
       <label for="emojiSymbol">Symbol (optional)</label>
-      <input id="emojiSymbol" placeholder="Jaise: ❤️ ya :dil:">
+      <input id="emojiSymbol" placeholder="Example: ❤️ or :heart:">
       <label for="emojiFile">Emoji image / GIF file</label>
       <input id="emojiFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
-      <label class="switch"><input type="checkbox" id="emojiBg"> Background hatao <span class="small muted">(default band — ON karne par sirf kinare se juda background hatega, andar ke safed hisse jaise aankhein safe rahenge)</span></label>
+      <label class="switch"><input type="checkbox" id="emojiBg"> Remove background <span class="small muted">(edges only)</span></label>
       <div class="cropwrap hidden" id="emojiCropWrap"><img id="emojiPreview" alt="Emoji preview"><div class="cropbox" id="emojiCropBox"></div></div>
-      <p class="small muted">Preview par ungli/mouse khinch kar crop chuno, phir <b>Crop lagao</b> dabao. Crop na chuno aur background band rakho to file original quality me jayegi. Crop/background lagane par lamba side 384px rahega, aspect ratio wahi; GIF ke saare frame aur delay bachenge. Ek saath kai file hon to crop sab par wahi hisaab se lagega.</p>
-      <div class="row"><button id="emojiCropApply" class="secondary" type="button">Crop lagao</button><button id="emojiCropClear" class="secondary" type="button">Crop hatao</button></div>
+      <p class="small muted">Drag on the preview to select an area, then apply. Edited files are resized to 384px on the long side. The same crop applies to all selected files.</p>
+      <div class="row"><button id="emojiCropApply" class="secondary" type="button">Apply crop</button><button id="emojiCropClear" class="secondary" type="button">Clear crop</button></div>
 
       <div id="emojiInfo" class="small muted"></div>
-      <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Sabke liye emoji publish karo</button>
-      <h3>Mod me lage emoji</h3><div id="emojiList"></div>
+      <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Publish emojis</button>
+      <h3>Published emojis</h3><div id="emojiList"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="control">
       <h2>Live / Force Update</h2>
       <label for="latestVersion">Latest version</label>
-      <input id="latestVersion" placeholder="Jaise: 2.0.0">
-      <label for="minVersion">Minimum version (isse purana block)</label>
-      <input id="minVersion" placeholder="Khali rakho to force update band">
-      <label for="updateUrl">Naye jar ka download link</label>
+      <input id="latestVersion" placeholder="Example: 2.0.0">
+      <label for="minVersion">Minimum version (older versions are blocked)</label>
+      <input id="minVersion" placeholder="Leave empty to disable forced updates">
+      <label for="updateUrl">Download link for the new jar</label>
       <input id="updateUrl" inputmode="url" placeholder="https://…">
       <label for="updateMessage">Update message</label>
-      <input id="updateMessage" placeholder="New update aa gaya, pehle update karo">
-      <button id="saveUpdate" style="width:100%;margin-top:16px">Update setting save karo</button>
+      <input id="updateMessage" placeholder="A new update is available. Please update.">
+      <button id="saveUpdate" style="width:100%;margin-top:16px">Save update settings</button>
     </section>
 
-    <section class="card warn">
+    <section class="card warn" data-tab="home">
       <h2>Safety</h2>
-      <p>Panel link aur secret key kisi ko mat do. Lock dabate hi key is browser tab se hat jayegi. 30 minute use na karo to panel apne aap lock ho jayega.</p>
+      <p>Never share the panel link or secret key. Locking clears the key from this tab. The panel locks after 30 idle minutes.</p>
     </section>
-  </div>
+  <nav aria-label="Sections"><button type="button" data-go="home">Home</button><button type="button" data-go="control">Control</button><button type="button" data-go="look">Look</button><button type="button" data-go="media">Media</button></nav>
+</div>
 </main>
 <!-- FriendChat converter embedded v5: alag file nahi, cache problem khatm -->
 <script type="text/plain" id="vorbisEncoderSrc">
@@ -32702,7 +32726,7 @@ function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.classNam
 function setLock(msg,type='err'){const e=$('lockStatus');e.textContent=msg;e.className='status '+type}
 async function req(path,method='GET',body){
   const r=await fetch(DB+path+'.json',{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
-  if(!r.ok)throw new Error(r.status===401?'Password galat hai ya Firebase rules permission nahi de rahe.':'Firebase error '+r.status);
+  if(!r.ok)throw new Error(r.status===401?'Wrong password, or Firebase rules denied access.':'Firebase error '+r.status);
   return r.json();
 }
 async function verify(k){
@@ -32713,10 +32737,10 @@ async function loadAll(show=true){
   const [config,content,presence]=await Promise.all([req('/admin/config'),req('/admin/content'),req('/presence')]);
   state={config:config||{},content:content||{},presence:presence||{}};
   render();
-  if(show)setStatus('Data load ho gaya. Mod online hai.','ok');
+  if(show)setStatus('Data loaded. The mod is online.','ok');
 }
 async function saveAdmin(mutator,success){
-  if(!key)throw new Error('Pehle panel unlock karo.');
+  if(!key)throw new Error('Unlock the panel first.');
   const [config,content]=await Promise.all([req('/admin/config'),req('/admin/content')]);
   const next={config:config||{},content:content||{}};
   mutator(next);
@@ -32731,9 +32755,9 @@ function renderUsers(){
   const online=users.filter(u=>now-(u.lastSeen||0)<90000);
   $('onlinePill').textContent=online.length+' online / '+users.length+' total';
   const rooms=[...new Set(online.map(u=>u.room).filter(Boolean))];
-  $('rooms').textContent=rooms.length?('Rooms: '+rooms.join(', ')):'Abhi koi active room nahi hai.';
+  $('rooms').textContent=rooms.length?('Rooms: '+rooms.join(', ')):'No active rooms.';
   const box=$('users');box.textContent='';
-  if(!users.length){box.textContent='Abhi koi user nahi dikha.';return}
+  if(!users.length){box.textContent='No users yet.';return}
   users.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).forEach(u=>{
     const d=document.createElement('div');d.className='item';
     const g=document.createElement('div');g.className='grow';
@@ -32744,16 +32768,16 @@ function renderUsers(){
 }
 function renderList(kind,el){
   const box=$(el);box.textContent='';const items=itemArray(state.content[kind]);
-  if(!items.length){box.textContent='Abhi kuch add nahi hai.';return}
+  if(!items.length){box.textContent='Nothing added yet.';return}
   items.forEach(it=>{
     const d=document.createElement('div');d.className='item';
     const url=escUrl(it.url||it.media);
-    if(url&&kind!=='songs'){const img=document.createElement('img');img.src=url;img.alt='';d.append(img)}
+    if(url&&kind!=='songs'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=url;img.alt='';d.append(img)}
     const g=document.createElement('div');g.className='grow';
     const isNew=it.addedAt&&Date.now()-it.addedAt<7*864e5;
-    g.textContent=(it.name||'Bina naam')+(it.symbol?' '+it.symbol:'')+(isNew?'  NEW':'');
-    const b=document.createElement('button');b.className='secondary';b.textContent='Hatao';
-    b.onclick=async()=>{if(!confirm((it.name||'Item')+' mod se hata dun?'))return;try{await saveAdmin(n=>{if(n.content[kind])delete n.content[kind][it.id]},'Hata diya.')}catch(e){setStatus(e.message,'err')}};
+    g.textContent=(it.name||'Untitled')+(it.symbol?' '+it.symbol:'')+(isNew?'  NEW':'');
+    const b=document.createElement('button');b.className='secondary';b.textContent='Remove';
+    b.onclick=async()=>{if(!confirm((it.name||'Item')+' remove from the mod?'))return;try{await saveAdmin(n=>{if(n.content[kind])delete n.content[kind][it.id]},'Removed.')}catch(e){setStatus(e.message,'err')}};
     d.append(g,b);box.append(d);
   });
 }
@@ -32766,11 +32790,11 @@ function render(){
   $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
   $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
   if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
-  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();renderHome();
 }
 function showPanel(){
   $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
-  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(Date.now()-lastUse>30*60e3)return lockPanel('30 minute ho gaye, panel lock ho gaya.');loadAll(false).catch(()=>{})},10000);
+  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(Date.now()-lastUse>30*60e3)return lockPanel('Panel locked after 30 idle minutes.');lightRefresh().catch(()=>{})},10000);
 }
 function lockPanel(msg){
   key='';sessionStorage.removeItem('friendchatAdminKey');clearInterval(refreshTimer);
@@ -32785,50 +32809,50 @@ function cleanKey(v){
 }
 function updateKeyCount(){
   const n=cleanKey($('password').value).length;
-  $('keyCount').textContent=n?('Abhi '+n+' character hain. Sahi key 48 character ki hoti hai.'):'Key 48 character ki hoti hai.';
+  $('keyCount').textContent=n?(n+' of 48 characters.'):'The key is 48 characters long.';
   $('keyCount').className='status '+(n===48?'ok':(n?'err':''));
 }
 $('password').addEventListener('input',updateKeyCount);
 $('showPassword').onclick=()=>{
   const p=$('password');const show=p.type==='password';
-  p.type=show?'text':'password';$('showPassword').textContent=show?'Key chhupao':'Key dikhao';
+  p.type=show?'text':'password';$('showPassword').textContent=show?'Hide key':'Show key';
 };
 $('unlock').onclick=async()=>{
   const k=cleanKey($('password').value);$('password').value=k;updateKeyCount();
-  if(!k)return setLock('Secret key dalo.');
-  if(k.length!==48)return setLock('Key adhoori ya extra hai — abhi '+k.length+' character hain, sahi key 48 character ki hoti hai. Poori key dobara copy karke paste karo.');
-  $('unlock').disabled=true;setLock('Password check ho raha hai…','');
+  if(!k)return setLock('Enter your secret key.');
+  if(k.length!==48)return setLock('The key has '+k.length+' characters; it must have 48. Copy and paste the full key.');
+  $('unlock').disabled=true;setLock('Checking password…','');
   try{
     await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
     showPanel();await loadAll();loadVorbis().catch(()=>{});
   }catch(e){
-    failures++;setLock(e.message+(failures>=3?' Thodi der ruk kar phir try karo.':''));
+    failures++;setLock(e.message+(failures>=3?' Wait a moment and try again.':''));
     if(failures>=3){$('unlock').disabled=true;setTimeout(()=>$('unlock').disabled=false,15000)}
   }finally{if(failures<3)$('unlock').disabled=false}
 };
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
-$('lockBtn').onclick=()=>lockPanel('Panel lock ho gaya.');
+$('lockBtn').onclick=()=>lockPanel('Panel locked.');
 $('refresh').onclick=()=>loadAll().catch(e=>setStatus(e.message,'err'));
 document.addEventListener('pointerdown',()=>lastUse=Date.now(),{passive:true});
 
 $('saveControl').onclick=async()=>{
   const shut=$('shutdown').checked,maint=$('maintenance').checked;
-  if((shut||maint)&&!confirm('Sach me '+(shut?'mod shutdown':'maintenance block')+' ON kar dun? Sabki chat band ho jayegi.'))return;
-  try{await saveAdmin(n=>{n.config.shutdown=shut;n.config.maintenance=maint;n.config.maintenanceMessage=$('maintenanceMessage').value.trim()},'Control save ho gaya.')}
+  if((shut||maint)&&!confirm('Turn on '+(shut?'mod shutdown':'maintenance mode')+'? Chat will stop for everyone.'))return;
+  try{await saveAdmin(n=>{n.config.shutdown=shut;n.config.maintenance=maint;n.config.maintenanceMessage=$('maintenanceMessage').value.trim()},'Controls saved.')}
   catch(e){setStatus(e.message,'err')}
 };
-$('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert bhej diya.')}catch(e){setStatus(e.message,'err')}};
-$('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert band kar diya.')}catch(e){setStatus(e.message,'err')}};
+$('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert sent.')}catch(e){setStatus(e.message,'err')}};
+$('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert stopped.')}catch(e){setStatus(e.message,'err')}};
 $('saveUpdate').onclick=async()=>{
-  const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('Update link https:// se shuru hona chahiye.','err');
-  if($('minVersion').value.trim()&&!confirm('Force update ON hoga. Purane version wale mod use nahi kar payenge. Pakka?'))return;
-  try{await saveAdmin(n=>{n.config.latestVersion=$('latestVersion').value.trim();n.config.minVersion=$('minVersion').value.trim();n.config.updateUrl=url;n.config.updateMessage=$('updateMessage').value.trim()},'Update setting save ho gayi.')}
+  const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('The update link must start with https://','err');
+  if($('minVersion').value.trim()&&!confirm('Force update will block older versions. Continue?'))return;
+  try{await saveAdmin(n=>{n.config.latestVersion=$('latestVersion').value.trim();n.config.minVersion=$('minVersion').value.trim();n.config.updateUrl=url;n.config.updateMessage=$('updateMessage').value.trim()},'Update settings saved.')}
   catch(e){setStatus(e.message,'err')}
 };
 
-function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File padh nahi paya.'));r.readAsDataURL(file)})}
+function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsDataURL(file)})}
 async function imageData(file,kind){
-  if(file.size>8000000)throw new Error('File 8 MB se badi hai. 8 MB tak ki original GIF/photo dalo.');
+  if(file.size>8000000)throw new Error('File is over 8 MB. Choose a smaller one.');
   const crop=kind?cropState[kind]:null;
   const bg=kind?$(cropIds[kind][5]).checked:false;
   if(!crop&&!bg&&file.type!=='image/webp'){
@@ -32868,7 +32892,7 @@ function setupCrop(kind){
              w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};start=null;
     if(c.w<0.03||c.h<0.03){cropState[kind]=null;box.style.display='none';return}
     cropState[kind]=c;draw(c);
-    setStatus('Crop chun liya. "Crop lagao" dabao to preview aur file dono crop ho jayenge.','ok')});
+    setStatus('Area selected. Press Apply crop.','ok')});
   $(clearId).onclick=()=>{cropState[kind]=null;box.style.display='none';
     if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
   $(applyId).onclick=()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
@@ -32948,7 +32972,7 @@ function gifLzw(indices,minCode){
   return out;
 }
 async function processGif(file,crop,bg){
-  if(!window.ImageDecoder)throw new Error('Is browser me GIF crop nahi hoga. Crop hata kar original GIF dalo, ya photo dalo.');
+  if(!window.ImageDecoder)throw new Error('This browser cannot crop GIFs. Clear the crop or use a photo.');
   const dec=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});
   await dec.tracks.ready;
   const count=dec.tracks.selectedTrack.frameCount;
@@ -32960,7 +32984,7 @@ async function processGif(file,crop,bg){
     image.close();
   }
   dec.close();
-  if(!frames.length)throw new Error('GIF me frame nahi mila.');
+  if(!frames.length)throw new Error('No frames found in the GIF.');
   const w=frames[0].canvas.width,h=frames[0].canvas.height,pal=gifPalette();
   const bytes=[];
   const pushStr=s=>{for(const ch of s)bytes.push(ch.charCodeAt(0))};
@@ -32983,7 +33007,7 @@ async function processGif(file,crop,bg){
   }
   bytes.push(0x3B);
   const blob=new Blob([new Uint8Array(bytes)],{type:'image/gif'});
-  if(blob.size>8000000)throw new Error('Crop ke baad bhi GIF 8 MB se badi hai. Chhoti GIF dalo.');
+  if(blob.size>8000000)throw new Error('The GIF is still over 8 MB after cropping. Use a smaller one.');
   return readDataUrl(blob);
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
@@ -32997,7 +33021,7 @@ async function loadVorbis(){
 }
 async function loadVorbisOnce(){
   const el=document.getElementById('vorbisEncoderSrc');
-  if(!el||!el.textContent)throw new Error('Converter panel me nahi mila. Page refresh karke dobara file choose karo.');
+  if(!el||!el.textContent)throw new Error('Converter missing. Refresh and choose the file again.');
   const src=el.textContent;
   // Encoder ko IIFE me lapeto: panel me top-level 'let key' hai aur encoder me
   // 'var key' — bina lapete SyntaxError aata tha aur converter kabhi chalta hi nahi tha.
@@ -33011,8 +33035,8 @@ async function loadVorbisOnce(){
       await new Promise((res,rej)=>{
         const url=URL.createObjectURL(new Blob([wrapped],{type:'text/javascript'}));
         const sc=document.createElement('script');sc.src=url;
-        sc.onload=()=>{URL.revokeObjectURL(url);window.FriendChatVorbis?res():rej(new Error(lastErr||'converter taiyaar nahi hua'))};
-        sc.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(lastErr||'converter script nahi chali'))};
+        sc.onload=()=>{URL.revokeObjectURL(url);window.FriendChatVorbis?res():rej(new Error(lastErr||'converter not ready'))};
+        sc.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(lastErr||'converter script did not run'))};
         document.head.append(sc);
       });
       return;
@@ -33020,19 +33044,19 @@ async function loadVorbisOnce(){
       // Dusra tareeka: wahi code inline script se chalao.
       const sc=document.createElement('script');sc.textContent=wrapped;document.head.append(sc);sc.remove();
       if(window.FriendChatVorbis)return;
-      throw new Error('Converter load nahi hua ('+(lastErr||e1.message)+'). Page refresh karke dobara file choose karo.');
+      throw new Error('Converter failed to load ('+(lastErr||e1.message)+'). Refresh and choose the file again.');
     }
   }finally{window.removeEventListener('error',capture)}
-  if(!window.FriendChatVorbis)throw new Error('Converter chalu nahi hua. Page refresh karke dobara file choose karo.');
+  if(!window.FriendChatVorbis)throw new Error('Converter did not start. Refresh and choose the file again.');
 }
 async function songToOgg(file){
   const isOgg=/\.ogg$/i.test(file.name)||file.type==='audio/ogg';
   if(isOgg){
-    if(file.size>6000000)throw new Error('Song 6 MB se bada hai. Chhota OGG dalo, warna mod slow hoga.');
+    if(file.size>6000000)throw new Error('Song is over 6 MB. Use a smaller OGG.');
     return readDataUrl(file);
   }
-  if(file.size>120000000)throw new Error('File 120 MB se badi hai. Chhoti file dalo.');
-  setStatus('Audio nikal raha hai… (MP3/video se)','ok');$('songInfo').textContent='Audio nikal raha hai… rukho, convert hote hi publish button chal jayega.';
+  if(file.size>120000000)throw new Error('File is over 120 MB.');
+  setStatus('Extracting audio…','ok');$('songInfo').textContent='Extracting audio…';
   let audio;
   const raw=await file.arrayBuffer();
   try{
@@ -33045,37 +33069,37 @@ async function songToOgg(file){
       audio=await ctx2.decodeAudioData(raw.slice(0));
       ctx2.close();
     }catch(e2){
-      throw new Error(file.name+' se audio nahi nikla. MP3, WAV, M4A ya MP4/WebM video dal kar dekho.');
+      throw new Error(file.name+': no audio found. Try MP3, WAV, M4A, MP4 or WebM.');
     }
   }
-  if(audio.duration>900)throw new Error('Gana 15 minute se lamba hai. Chhota dalo.');
+  if(audio.duration>900)throw new Error('Song is longer than 15 minutes.');
   await loadVorbis();
   // Pehle achhi quality; 6 MB se bada bane to quality ghata kar dobara
   for(const q of [0.4,0.1,-0.1]){
-    setStatus('OGG me convert ho raha hai… 0%','ok');$('songInfo').textContent='OGG me convert ho raha hai… 0% — rukho, ho jate hi publish button chal jayega.';
+    setStatus('Converting to OGG… 0%','ok');$('songInfo').textContent='Converting to OGG… 0%';
     const blob=await window.FriendChatVorbis.encode(audio,q,p=>{
-      setStatus('OGG me convert ho raha hai… '+Math.round(p*100)+'%','ok');
-      $('songInfo').textContent='OGG me convert ho raha hai… '+Math.round(p*100)+'% — rukho, ho jate hi publish button chal jayega.';
+      setStatus('Converting to OGG… '+Math.round(p*100)+'%','ok');
+      $('songInfo').textContent='Converting to OGG… '+Math.round(p*100)+'%';
     });
     if(blob.size<=6000000){
-      setStatus('Convert ho gaya ('+Math.round(blob.size/1024)+' KB OGG). Preview sun kar publish karo.','ok');
+      setStatus('Converted ('+Math.round(blob.size/1024)+' KB OGG). Listen, then publish.','ok');
       return readDataUrl(blob);
     }
   }
-  throw new Error('Convert ke baad bhi gana 6 MB se bada hai. Chhota gana dalo.');
+  throw new Error('Still over 6 MB after converting. Use a shorter song.');
 }
 async function prepareOne(kind,file){
   let url;
   if(kind==='songs'){
     if(!/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|mp4|webm|mov|m4v|3gp)$/i.test(file.name)&&!/^(audio|video)\//.test(file.type||''))
-      throw new Error(file.name+' song/video file nahi lagti. MP3, WAV, M4A, OGG ya MP4/WebM video dalo.');
+      throw new Error(file.name+' is not a song or video file.');
     url=await songToOgg(file);
   }else url=await imageData(file,kind);
-  if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
-  return {url,file,name:baseName(file.name)||'Bina naam'};
+  if(url.length>11000000)throw new Error(file.name+' is too large (8 MB limit).');
+  return {url,file,name:baseName(file.name)||'Untitled'};
 }
 const publishBtn={gifs:'publishGif',songs:'publishSong',emojis:'publishEmoji'};
-const publishLabel={gifs:'Sabke liye GIF publish karo',songs:'Sabke liye song publish karo',emojis:'Sabke liye emoji publish karo'};
+const publishLabel={gifs:'Publish GIFs',songs:'Publish songs',emojis:'Publish emojis'};
 const infoId={gifs:'gifInfo',songs:'songInfo',emojis:'emojiInfo'};
 async function prepare(kind,filesInput){
   // Song ek hi file hoti hai, GIF/emoji kai — dono ko list bana lo.
@@ -33084,36 +33108,36 @@ async function prepare(kind,filesInput){
   if(!files.length)return;
   if(kind!=='songs')lastFiles[kind]=files;
   const btn=$(publishBtn[kind]);
-  btn.disabled=true;btn.textContent=kind==='songs'?'Convert ho raha hai… rukho':'File ready ho rahi hai… rukho';
-  $(infoId[kind]).textContent=kind==='songs'?'Convert ho raha hai… rukho, ho jate hi publish button chal jayega.':'File ready ho rahi hai… rukho.';
+  btn.disabled=true;btn.textContent=kind==='songs'?'Converting…':'Preparing…';
+  $(infoId[kind]).textContent=kind==='songs'?'Converting…':'Preparing files…';
   try{
-    setStatus(files.length+' file ready ho rahi hain...','ok');
+    setStatus(files.length+' file(s) being prepared…','ok');
     const items=[],failed=[];
     for(let i=0;i<files.length;i++){
       const file=files[i];
-      if(kind==='songs')$(infoId[kind]).textContent='Convert ho raha hai '+(i+1)+'/'+files.length+': '+file.name+' — rukho.';
+      if(kind==='songs')$(infoId[kind]).textContent='Converting '+(i+1)+'/'+files.length+': '+file.name;
       try{items.push(await prepareOne(kind,file))}
       catch(e){failed.push(e.message)}
     }
-    if(!items.length)throw new Error(failed.join(' ')||'Koi file ready nahi hui.');
+    if(!items.length)throw new Error(failed.join(' ')||'No file could be prepared.');
     if(kind==='songs'){
       prepared.songs=items;
       if(items.length===1&&!$('songName').value.trim())$('songName').value=items[0].name;
       $('songPreview').src=items[0].url;$('songPreview').classList.remove('hidden');
-      $('songInfo').textContent=items.length+' song OGG ban gaye: '+items.map(i=>i.name).join(', ')
-        +(failed.length?' | Nahi hue: '+failed.join(' '):'')+' — ab publish dabao, sab ek saath jayenge.';
+      $('songInfo').textContent=items.length+' song(s) converted: '+items.map(i=>i.name).join(', ')
+        +(failed.length?' | Failed: '+failed.join(' '):'')+'. Ready to publish.';
     }else{
       prepared[kind]=items;
       const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
       pre.src=items[0].url;$(cropIds[kind][0]).classList.remove('hidden');
-      info.textContent=items.length+' file ready: '+items.map(i=>i.name).join(', ');
+      info.textContent=items.length+' file(s) ready: '+items.map(i=>i.name).join(', ');
     }
     btn.textContent=publishLabel[kind];btn.disabled=false;
-    setStatus(items.length+' file ready hai, preview dekh kar publish karo.','ok');
+    setStatus(items.length+' file(s) ready. Check the preview, then publish.','ok');
   }catch(e){
     prepared[kind]=[];
     btn.textContent=publishLabel[kind];btn.disabled=true;
-    $(infoId[kind]).textContent='Nahi hua: '+e.message+' Dobara file choose karke dekho.';
+    $(infoId[kind]).textContent='Failed: '+e.message+' Choose the file again.';
     setStatus(e.message,'err');
   }
 }
@@ -33123,10 +33147,10 @@ $('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files));
 async function publish(kind,nameId,symbol=''){
   const btn=$(publishBtn[kind]);
   if(btn.disabled)return;
-  btn.disabled=true;btn.textContent='Publish ho raha hai… rukho';
+  btn.disabled=true;btn.textContent='Publishing…';
   try{
     if(kind==='songs'){
-      const items=prepared.songs;if(!items.length)throw new Error('Pehle file choose karo, convert ho jane do, phir publish dabao.');
+      const items=prepared.songs;if(!items.length)throw new Error('Choose a file and wait for conversion first.');
       const typed=$(nameId).value.trim();
       await saveAdmin(n=>{
         n.content.songs=n.content.songs||{};
@@ -33135,11 +33159,11 @@ async function publish(kind,nameId,symbol=''){
           const name=(items.length===1&&typed)?typed:p.name;
           n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()};
         });
-      },items.length+' song publish ho gaye. Sabke mod me NEW label ke saath dikhenge.');
+      },items.length+' song(s) published.');
       prepared.songs=[];$(nameId).value='';
-      $('songInfo').textContent=items.length+' song publish ho gaye. Sabke mod me dikhenge.';
+      $('songInfo').textContent=items.length+' song(s) published.';
     }else{
-      const items=prepared[kind];if(!items.length)throw new Error('Pehle file choose karo.');
+      const items=prepared[kind];if(!items.length)throw new Error('Choose a file first.');
       const typed=$(nameId).value.trim();
       await saveAdmin(n=>{
         n.content[kind]=n.content[kind]||{};
@@ -33148,14 +33172,14 @@ async function publish(kind,nameId,symbol=''){
           const name=(items.length===1&&typed)?typed:p.name;
           n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
         });
-      },items.length+' file publish ho gayi. Sabke mod me NEW label ke saath dikhengi.');
+      },items.length+' file(s) published.');
       prepared[kind]=[];$(nameId).value='';
     }
     btn.textContent=publishLabel[kind];btn.disabled=true;
   }catch(e){
     btn.textContent=publishLabel[kind];
     btn.disabled=!prepared[kind].length;
-    $(infoId[kind]).textContent='Publish nahi hua: '+e.message;
+    $(infoId[kind]).textContent='Publish failed: '+e.message;
     setStatus(e.message,'err');
   }
 }
@@ -33182,21 +33206,21 @@ function fillTheme(t){
 }
 function renderThemes(){
   const ct=(state.config||{}).customTheme;
-  $('themeState').textContent=ct&&ct.enabled?('Custom theme LAGA hai: '+(ct.name||'Custom Theme')+' — sabke mod par yahi dikh raha hai.'):'Custom theme abhi band hai, sab apna chuna theme use kar rahe hain.';
+  $('themeState').textContent=ct&&ct.enabled?('Custom theme is on: '+(ct.name||'Custom Theme')+''):'Custom theme is off. Everyone uses their own theme.';
   $('themeState').className='status '+(ct&&ct.enabled?'ok':'');
   if(!themeDirty&&ct)fillTheme(ct);
   const box=$('themeList');box.textContent='';
   const items=itemArray(state.content.themes);
-  if(!items.length){box.textContent='Abhi koi panel theme add nahi hai.';return}
+  if(!items.length){box.textContent='No saved themes yet.';return}
   items.forEach(it=>{
     const d=document.createElement('div');d.className='item';
     const g=document.createElement('div');g.className='grow';
     [it.header,it.bg,it.mine,it.other,it.accent].forEach(c=>{const sp=document.createElement('span');sp.className='sw';sp.style.background=c||'#fff';g.append(sp)});
     g.append(document.createTextNode(' '+(it.name||'Custom Theme')));
-    const lagao=document.createElement('button');lagao.textContent='Lagao';
-    lagao.onclick=async()=>{try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...it,enabled:true,addedAt:Date.now()}},(it.name||'Theme')+' sab par lag gaya.')}catch(e){setStatus(e.message,'err')}};
-    const hatao=document.createElement('button');hatao.className='secondary';hatao.textContent='Hatao';
-    hatao.onclick=async()=>{if(!confirm((it.name||'Theme')+' list se hata dun?'))return;try{await saveAdmin(n=>{if(n.content.themes)delete n.content.themes[it.id]},'Theme hata diya.')}catch(e){setStatus(e.message,'err')}};
+    const lagao=document.createElement('button');lagao.textContent='Apply';
+    lagao.onclick=async()=>{try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...it,enabled:true,addedAt:Date.now()}},(it.name||'Theme')+' applied to everyone.')}catch(e){setStatus(e.message,'err')}};
+    const hatao=document.createElement('button');hatao.className='secondary';hatao.textContent='Remove';
+    hatao.onclick=async()=>{if(!confirm((it.name||'Theme')+' remove from the list?'))return;try{await saveAdmin(n=>{if(n.content.themes)delete n.content.themes[it.id]},'Theme removed.')}catch(e){setStatus(e.message,'err')}};
     d.append(g,lagao,hatao);box.append(d);
   });
 }
@@ -33205,22 +33229,70 @@ function renderThemes(){
 });
 $('applyTheme').onclick=async()=>{
   const t=themeFromInputs();
-  try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...t,enabled:true,addedAt:Date.now()}},t.name+' sab par lag gaya. 3 second me sabke mod ka theme badal jayega.')}
+  try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...t,enabled:true,addedAt:Date.now()}},t.name+' applied to everyone.')}
   catch(e){setStatus(e.message,'err')}
 };
 $('stopTheme').onclick=async()=>{
-  try{themeDirty=false;await saveAdmin(n=>{const old=n.config.customTheme||themeFromInputs();n.config.customTheme={...old,enabled:false}},'Custom theme band ho gaya. Sab apne purane theme par wapas aa gaye.')}
+  try{themeDirty=false;await saveAdmin(n=>{const old=n.config.customTheme||themeFromInputs();n.config.customTheme={...old,enabled:false}},'Custom theme turned off.')}
   catch(e){setStatus(e.message,'err')}
 };
 $('addTheme').onclick=async()=>{
   const t=themeFromInputs();
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  try{themeDirty=false;await saveAdmin(n=>{n.content.themes=n.content.themes||{};n.content.themes[id]={...t,addedAt:Date.now()}},t.name+' theme list me add ho gaya. Mod me Change Theme me dikhega.')}
+  try{themeDirty=false;await saveAdmin(n=>{n.content.themes=n.content.themes||{};n.content.themes[id]={...t,addedAt:Date.now()}},t.name+' added to the theme list.')}
   catch(e){setStatus(e.message,'err')}
 };
 themePreview();
 
-if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Dobara password dalo.'))}
+// ---- Dashboard, tabs, wave style ----
+let busy=false;
+async function lightRefresh(){
+  if(busy||document.hidden||!key)return;busy=true;
+  try{
+    const [config,presence]=await Promise.all([req('/admin/config'),req('/presence')]);
+    if(!key)return;
+    state.presence=presence||{};
+    if(JSON.stringify(config||{})!==JSON.stringify(state.config)){state.config=config||{};render()}
+    else{renderUsers();renderHome()}
+  }finally{busy=false}
+}
+const waveOf=()=>['smooth','pulse'].includes(state.config.waveStyle)?state.config.waveStyle:'bars';
+function renderHome(){
+  const c=state.config||{};
+  $('sumOnline').textContent=Object.values(state.presence||{}).filter(u=>u&&Date.now()-(u.lastSeen||0)<90000).length;
+  $('sumMod').textContent=c.shutdown?'Shutdown ON':c.maintenance?'Maintenance ON':'Live';
+  $('tileMod').classList.toggle('on',!!(c.shutdown||c.maintenance));
+  $('sumAlert').textContent=c.alert&&c.alert.active?(c.alert.title||'Admin Alert'):'None';
+  $('sumTheme').textContent=c.customTheme&&c.customTheme.enabled?(c.customTheme.name||'Custom'):'Default';
+  document.querySelectorAll('[data-wave]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wave===waveOf()));
+}
+function setView(v){
+  $('panel').dataset.view=v;
+  document.querySelectorAll('nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));
+document.querySelectorAll('[data-wave]').forEach(b=>b.onclick=async()=>{
+  try{await saveAdmin(n=>{n.config.waveStyle=b.dataset.wave},'Wave style saved: '+b.textContent)}
+  catch(e){setStatus(e.message,'err')}
+});
+let lastDraw=0;
+function drawWave(t){
+  requestAnimationFrame(drawWave);
+  const cv=$('wave');if(t-lastDraw<33||!cv.offsetParent)return;lastDraw=t;
+  const g=cv.getContext('2d'),style=waveOf(),h=i=>8+28*Math.abs(Math.sin(t/300+i*.45)*Math.sin(t/770+i*.17));
+  g.clearRect(0,0,600,90);g.fillStyle=g.strokeStyle='#ff8fa8';g.lineWidth=4;g.beginPath();
+  for(let i=0;i<30;i++){const x=10+i*20,a=h(i);
+    if(style==='bars')g.fillRect(x-5,45-a,10,a*2);
+    else if(style==='smooth'){const y=45+(i%2?a:-a);i?g.quadraticCurveTo(x-10,y,x,45):g.moveTo(x,45)}
+    else{g.beginPath();g.arc(x,45,2+a/5,0,7);g.fill()}
+  }
+  if(style==='smooth')g.stroke();
+}
+requestAnimationFrame(drawWave);
+setView('home');
+
+if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Enter your password again.'))}
 </script>
 </body>
 </html>
