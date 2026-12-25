@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app https://pryielle-ai.vercel.app; base-uri 'none'; form-action 'none'">
 <title>FriendChat Admin Panel</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
@@ -32,6 +32,17 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 .tprev .th{color:#fff;font-weight:800;padding:12px 14px}
 .tprev .tb{padding:14px}.tprev .bub{max-width:75%;padding:9px 12px;border-radius:14px;margin:8px 0;line-height:1.4}
 .tprev .mine{margin-left:auto;color:#fff}.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:4px;border:1px solid #0002}
+.phone{max-width:300px;margin:14px auto;background:#111;border-radius:28px;padding:10px;box-shadow:0 12px 30px #0004}
+.phone .scr{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:9/16}
+.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.phone .ov{position:absolute;left:0;right:0;bottom:0;padding:36px 12px 12px;color:#fff;background:linear-gradient(transparent,#000c);font-size:14px;line-height:1.4}
+.phone .ov b{display:block;font-size:15px}
+.phone .cat{position:absolute;top:10px;left:10px;background:#e11d48;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.phone .cnt{position:absolute;top:10px;right:10px;background:#000a;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{padding:8px 13px;min-height:40px;border-radius:999px;background:#fff1f2;color:#881337;border:1.5px solid #fda4af}.chips button.on{background:#e11d48;color:#fff}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:12px 0}
+.thumbs button{padding:0;min-height:0;border-radius:12px;overflow:hidden;background:#000;border:3px solid transparent}
+.thumbs button.on{border-color:#e11d48}.thumbs img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
 @media(max-width:520px){h1{font-size:25px}.card{padding:16px}button{width:100%}.item button{width:auto}}
 </style>
 </head>
@@ -44,7 +55,7 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 <main>
   <section id="lock" class="card lockwrap">
     <h2>Password dalo</h2>
-    <p class="small muted">Panel v8 — converter fix, Reels API, ek saath bahut song convert, converter panel ke andar hai.</p>
+    <p class="small muted">Panel v9 — Reels preview, converter fix, ek saath bahut song convert.</p>
     <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
     <label for="password">Secret key / Password</label>
     <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
@@ -141,7 +152,7 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
       <input id="songName" placeholder="Jaise: Party song">
       <label for="songFile">Song / video file (MP3, video, OGG…)</label>
       <input id="songFile" type="file" multiple>
-      <div class="small muted">File grey nahi hogi — MP3/video jo bhi select karo, panel khud check karke OGG bana dega. Converter panel ke andar hai (v8), alag file load nahi hoti.</div>
+      <div class="small muted">File grey nahi hogi — MP3/video jo bhi select karo, panel khud check karke OGG bana dega. Converter panel ke andar hai (v9), alag file load nahi hoti.</div>
       <audio id="songPreview" controls class="hidden"></audio>
       <div id="songInfo" class="small muted"></div>
       <button id="publishSong" disabled style="width:100%;margin-top:14px">Sabke liye song publish karo</button>
@@ -167,6 +178,23 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
       <p>Mod me <b>Reels</b> button se reels chalengi — scroll button / 2 finger scroll, upar <b>X</b> se bahar, <b>Comments</b> dekhna aur likhna, aur dost ke saath <b>feed connect</b> (ek scroll kare to dusre ki bhi wahi reel). Sirf current reel load hoti hai, isliye lag nahi hoga.</p>
       <p><b>API yahan dalo:</b> API ka https link dalo jo JSON de — ya to seedhi list <code>[{...}]</code> ya <code>{"reels":[...]}</code>. Har reel me: <code>title, caption, category, media</code> (https GIF/photo link), <code>audio</code> (https OGG link, optional), <code>comments</code> (optional list). MP4 video mod nahi chala sakta — reel GIF/photo + OGG audio se chalti hai, quality original link wali rahegi.</p>
       <p class="small muted">Category ke naam jaise: baddie, aesthetic, funny, dark, facts, Switzerland, natural, dark weather. Dhyan do: API link mod tak jata hai, isliye secret key wali API ka link yahan mat dalo.</p>
+      <h3>Reels Preview — mod me aisi chalegi</h3>
+      <p class="small muted">Neeche wahi reels dikh rahi hain jo mod me chal rahi hain. Category chuno, aage-peeche karo, thumbnail dabao, ya <b>Watch</b> se asal Short kholo.</p>
+      <div id="reelPreviewStatus" class="status">Preview load ho raha hai…</div>
+      <div id="reelCats" class="chips"></div>
+      <div class="phone"><div class="scr">
+        <img id="rpImg" alt="Reel preview">
+        <span class="cat" id="rpCat"></span><span class="cnt" id="rpCnt"></span>
+        <div class="ov"><b id="rpTitle"></b><span id="rpCaption"></span></div>
+      </div></div>
+      <div class="row">
+        <button id="rpPrev" class="secondary">◀ Peeche</button>
+        <button id="rpWatch">Watch ▶</button>
+        <button id="rpNext" class="secondary">Aage ▶</button>
+      </div>
+      <div id="rpComments" class="small muted" style="margin-top:10px"></div>
+      <div id="rpThumbs" class="thumbs"></div>
+      <button id="rpRefresh" class="dark" style="width:100%">Preview refresh karo</button>
       <label for="reelsApi">Reels API URL (https)</label>
       <input id="reelsApi" inputmode="url" placeholder="https://.../reels.json">
       <label for="reelsCats">Categories (comma se alag)</label>
@@ -32710,6 +32738,7 @@ let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b
 let state={config:{},content:{},presence:{}};
 let prepared={gifs:[],songs:[],emojis:[]};
 let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
+let rp={items:[],view:[],idx:0,cat:'sab',loadedUrl:null};
 
 function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
 function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
@@ -32769,6 +32798,51 @@ function renderList(kind,el){
     d.append(g,b);box.append(d);
   });
 }
+
+function rpRender(){
+  const cats=['sab',...new Set(rp.items.map(r=>r.category).filter(Boolean))];
+  const cb=$('reelCats');cb.textContent='';
+  cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.className=c===rp.cat?'on':'';
+    b.onclick=()=>{rp.cat=c;rp.idx=0;rpRender()};cb.append(b)});
+  rp.view=rp.cat==='sab'?rp.items:rp.items.filter(r=>r.category===rp.cat);
+  if(rp.idx>=rp.view.length)rp.idx=0;
+  const r=rp.view[rp.idx];
+  const th=$('rpThumbs');th.textContent='';
+  rp.view.forEach((it,i)=>{const b=document.createElement('button');b.className=i===rp.idx?'on':'';
+    const im=document.createElement('img');im.src=escUrl(it.media);im.alt='';im.loading='lazy';b.append(im);
+    b.onclick=()=>{rp.idx=i;rpRender()};th.append(b)});
+  if(!r){$('reelPreviewStatus').textContent='Is category me reel nahi hai.';return}
+  $('rpImg').src=escUrl(r.media);
+  $('rpCat').textContent=r.category||'reel';
+  $('rpCnt').textContent=(rp.idx+1)+' / '+rp.view.length;
+  $('rpTitle').textContent=r.title||r.name||'Reel';
+  $('rpCaption').textContent=r.caption||'';
+  const cm=Array.isArray(r.comments)?r.comments:[];
+  $('rpComments').textContent=cm.length?('Comments: '+cm.join('  •  ')):'';
+  $('rpWatch').disabled=!escUrl(r.link);
+  $('reelPreviewStatus').textContent='Kul '+rp.items.length+' reels chal rahi hain'+(rp.cat==='sab'?'':(' — '+rp.cat+' me '+rp.view.length));
+  $('reelPreviewStatus').className='status ok';
+}
+async function loadReelPreview(force){
+  const url=(state.config&&state.config.reelsApi)||$('reelsApi').value.trim();
+  if(!url){$('reelPreviewStatus').textContent='Reels API save nahi hai — neeche API link dal kar save karo.';return}
+  if(!force&&rp.loadedUrl===url&&rp.items.length)return;
+  $('reelPreviewStatus').textContent='Preview load ho raha hai…';
+  try{
+    const res=await fetch(url,{cache:'no-store'});
+    if(!res.ok)throw new Error('API error '+res.status);
+    const data=await res.json();
+    const list=Array.isArray(data)?data:(data.reels||[]);
+    rp.items=list.filter(r=>r&&escUrl(r.media));
+    rp.loadedUrl=url;rp.idx=0;
+    if(!rp.items.length)throw new Error('API me reel nahi mili.');
+    rpRender();
+  }catch(e){$('reelPreviewStatus').textContent='Preview load nahi hua: '+e.message;$('reelPreviewStatus').className='status err'}
+}
+$('rpPrev').onclick=()=>{if(rp.view.length){rp.idx=(rp.idx-1+rp.view.length)%rp.view.length;rpRender()}};
+$('rpNext').onclick=()=>{if(rp.view.length){rp.idx=(rp.idx+1)%rp.view.length;rpRender()}};
+$('rpWatch').onclick=()=>{const r=rp.view[rp.idx];if(r&&escUrl(r.link))window.open(r.link,'_blank','noopener')};
+$('rpRefresh').onclick=()=>loadReelPreview(true);
 function render(){
   renderUsers();
   const c=state.config||{};
@@ -32780,6 +32854,7 @@ function render(){
   renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderList('reels','reelList');renderThemes();
   if(document.activeElement!==$('reelsApi'))$('reelsApi').value=c.reelsApi||'';
   if(document.activeElement!==$('reelsCats'))$('reelsCats').value=c.reelsCats||'';
+  loadReelPreview(false);
 }
 function showPanel(){
   $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
