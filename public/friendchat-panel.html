@@ -46,6 +46,76 @@ button.secondary{background:var(--soft);color:var(--ac);border-color:var(--ac)}b
 nav{position:fixed;inset:auto 0 0;z-index:6;display:flex;justify-content:center;gap:6px;background:var(--ink);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{flex:1;max-width:180px;background:none;color:#c7caf0;padding:8px}nav [data-go=home]{--c:#4f46e5}nav [data-go=control]{--c:#c2410c}nav [data-go=look]{--c:#a21caf}nav [data-go=media]{--c:#0f766e}nav button[aria-current=true]{background:var(--c);color:#fff}
 #panel[data-view=home]>[data-tab]:not([data-tab=home]),#panel[data-view=control]>[data-tab]:not([data-tab=control]),#panel[data-view=look]>[data-tab]:not([data-tab=look]),#panel[data-view=media]>[data-tab]:not([data-tab=media]){display:none}
+
+/* ===== Panel v13: tagde animation + turant tap ===== */
+html{touch-action:manipulation}
+body{overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none;
+ background:radial-gradient(420px 420px at 18% 22%,#c7d2fe88,transparent 65%),radial-gradient(460px 460px at 84% 78%,#fbcfe888,transparent 65%),radial-gradient(380px 380px at 78% 12%,#99f6e466,transparent 65%);
+ animation:bgDrift 14s ease-in-out infinite alternate}
+@keyframes bgDrift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#171a3d,#312e81,#171a3d);background-size:220% 220%;animation:headerFlow 9s ease infinite}
+@keyframes headerFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#ffffff2e 50%,transparent 58%);transform:translateX(-120%);animation:headerShine 4.5s ease-in-out infinite}
+@keyframes headerShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+h1{animation:riseIn .55s cubic-bezier(.2,1.4,.3,1) both}
+.sub{animation:riseIn .55s .08s cubic-bezier(.2,1.4,.3,1) both}
+.made{animation:riseIn .55s .16s cubic-bezier(.2,1.4,.3,1) both,glowPulse 2.2s ease-in-out infinite}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 0 #f0abfc00}50%{text-shadow:0 0 14px #f0abfccc}}
+.card{animation:cardIn .5s cubic-bezier(.2,1.25,.3,1) both;transition:box-shadow .25s ease,transform .25s ease}
+.card:nth-of-type(2){animation-delay:.05s}.card:nth-of-type(3){animation-delay:.1s}
+.card:nth-of-type(4){animation-delay:.15s}.card:nth-of-type(5){animation-delay:.2s}
+.card:nth-of-type(6){animation-delay:.25s}.card:nth-of-type(7){animation-delay:.3s}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.965)}to{opacity:1;transform:none}}
+.lockwrap{animation:cardIn .55s cubic-bezier(.2,1.35,.3,1) both,lockGlow 3s ease-in-out .6s infinite}
+@keyframes lockGlow{0%,100%{box-shadow:0 10px 26px #171a3d12}50%{box-shadow:0 14px 38px #4f46e544}}
+.tiles button{animation:tileIn .5s cubic-bezier(.2,1.5,.3,1) both}
+.tiles button:nth-child(2){animation-delay:.07s}.tiles button:nth-child(3){animation-delay:.14s}.tiles button:nth-child(4){animation-delay:.21s}
+@keyframes tileIn{from{opacity:0;transform:translateY(22px) scale(.9) rotate(-1.2deg)}to{opacity:1;transform:none}}
+.tiles b{display:inline-block;transition:transform .2s cubic-bezier(.2,1.6,.3,1)}
+.tiles button:active b,.tiles button.pressed b{transform:scale(1.18)}
+button{position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+ transition:transform .13s cubic-bezier(.2,1.6,.3,1),box-shadow .18s ease,filter .15s ease,background-color .2s ease}
+button::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffffff45 50%,transparent 60%);transform:translateX(-130%)}
+button:active::after,button.pressed::after{animation:btnShine .45s ease-out}
+@keyframes btnShine{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+button:active,button.pressed{transform:scale(.93) translateY(2px);filter:brightness(1.14);box-shadow:0 2px 8px #171a3d33,inset 0 2px 8px #00000030}
+button.clicked{animation:btnPop .38s cubic-bezier(.2,1.8,.3,1)}
+@keyframes btnPop{0%{transform:scale(.9)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+button:disabled:active,button:disabled.pressed{transform:none;filter:none}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffffffcc 0%,#ffffff55 45%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:rippleGo .55s ease-out forwards}
+@keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+#unlock{background:linear-gradient(90deg,#4f46e5,#c026d3,#ea580c,#4f46e5);background-size:260% 100%;animation:unlockFlow 3.2s linear infinite;font-size:17px}
+@keyframes unlockFlow{from{background-position:0% 50%}to{background-position:260% 50%}}
+nav{animation:navUp .5s cubic-bezier(.2,1.35,.3,1) both;box-shadow:0 -8px 28px #171a3d40}
+@keyframes navUp{from{transform:translateY(110%)}to{transform:none}}
+nav button{transition:transform .16s cubic-bezier(.2,1.7,.3,1),background-color .2s ease,color .2s ease,box-shadow .2s ease}
+nav button[aria-current=true]{box-shadow:0 6px 18px #00000055;animation:navPop .4s cubic-bezier(.2,1.8,.3,1)}
+@keyframes navPop{0%{transform:scale(.88) translateY(4px)}55%{transform:scale(1.09) translateY(-3px)}100%{transform:scale(1)}}
+.pill{animation:pillBounce 1.8s ease-in-out infinite}
+@keyframes pillBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px) scale(1.05)}}
+.status{animation:statusIn .35s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes statusIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+input,textarea,select{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease,transform .18s ease}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px #4f46e533;transform:scale(1.012)}
+input[type=file]{transition:border-color .18s ease,background-color .18s ease,transform .15s ease}
+input[type=file]:active{transform:scale(.985)}
+.switch{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,transform .13s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.switch:active{transform:scale(.985)}
+.switch:has(input:checked){border-color:var(--ac);background:var(--soft);box-shadow:0 6px 18px #171a3d1f}
+.switch input{transition:transform .2s cubic-bezier(.2,1.8,.3,1)}
+.switch input:checked{transform:scale(1.25)}
+.item{animation:itemIn .4s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes itemIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.item img{transition:transform .2s cubic-bezier(.2,1.6,.3,1)}
+.item img:active{transform:scale(1.35) rotate(-2deg)}
+#wave{box-shadow:0 10px 26px #171a3d33;animation:waveGlow 2.6s ease-in-out infinite}
+@keyframes waveGlow{0%,100%{box-shadow:0 10px 26px #171a3d33}50%{box-shadow:0 10px 34px #c026d355}}
+.waves button[aria-pressed=true]{animation:btnPop .38s cubic-bezier(.2,1.8,.3,1)}
+.tprev .bub{transition:background-color .25s ease,color .25s ease,transform .25s cubic-bezier(.2,1.4,.3,1)}
+.preview,.cropwrap img{animation:cardIn .45s cubic-bezier(.2,1.3,.3,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -57,7 +127,7 @@ nav button{flex:1;max-width:180px;background:none;color:#c7caf0;padding:8px}nav 
 <main>
   <section id="lock" class="card lockwrap">
     <h2>Sign in</h2>
-    <p class="small muted">Panel v12 — new design.</p>
+    <p class="small muted">Panel v13 — tagde animation, turant tap.</p>
     
     <p>Your <b>secret key</b> is the panel password. It is not stored in this page or saved on the server.</p>
     <label for="password">Secret key</label>
@@ -217,6 +287,635 @@ nav button{flex:1;max-width:180px;background:none;color:#c7caf0;padding:8px}nav 
 </div>
 </main>
 <!-- FriendChat converter embedded v5: alag file nahi, cache problem khatm -->
+<script>
+'use strict';
+const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app';
+const $=id=>document.getElementById(id);
+let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
+let state={config:{},content:{},presence:{}};
+let prepared={gifs:[],songs:[],emojis:[]};
+let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
+
+function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
+function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
+function setLock(msg,type='err'){const e=$('lockStatus');e.textContent=msg;e.className='status '+type}
+async function req(path,method='GET',body){
+  const r=await fetch(DB+path+'.json',{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(!r.ok)throw new Error(r.status===401?'Wrong password, or Firebase rules denied access.':'Firebase error '+r.status);
+  return r.json();
+}
+async function verify(k){
+  // Sirf _k PATCH hota hai; config/content same rehte hain. Rules sahi key par hi allow karte hain.
+  await req('/admin','PATCH',{_k:k});
+}
+async function loadAll(show=true){
+  const [config,content,presence]=await Promise.all([req('/admin/config'),req('/admin/content'),req('/presence')]);
+  state={config:config||{},content:content||{},presence:presence||{}};
+  render();
+  if(show)setStatus('Data loaded. The mod is online.','ok');
+}
+async function saveAdmin(mutator,success){
+  if(!key)throw new Error('Unlock the panel first.');
+  const [config,content]=await Promise.all([req('/admin/config'),req('/admin/content')]);
+  const next={config:config||{},content:content||{}};
+  mutator(next);
+  // YouTube/Reels pura hata diya: purana data bhi saaf kar do
+  delete next.config.reelsApi;delete next.config.reelsCats;delete next.content.reels;
+  await req('/admin','PUT',{_k:key,config:next.config,content:next.content});
+  state.config=next.config;state.content=next.content;render();setStatus(success,'ok');
+}
+function itemArray(map){return Object.entries(map||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0))}
+function renderUsers(){
+  const now=Date.now();const users=Object.values(state.presence||{}).filter(u=>u&&typeof u==='object');
+  const online=users.filter(u=>now-(u.lastSeen||0)<90000);
+  $('onlinePill').textContent=online.length+' online / '+users.length+' total';
+  const rooms=[...new Set(online.map(u=>u.room).filter(Boolean))];
+  $('rooms').textContent=rooms.length?('Rooms: '+rooms.join(', ')):'No active rooms.';
+  const box=$('users');box.textContent='';
+  if(!users.length){box.textContent='No users yet.';return}
+  users.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).forEach(u=>{
+    const d=document.createElement('div');d.className='item';
+    const g=document.createElement('div');g.className='grow';
+    const seen=u.lastSeen?new Date(u.lastSeen).toLocaleString('hi-IN'):'—';
+    g.textContent=(u.name||'Unknown')+' • '+(now-(u.lastSeen||0)<90000?'Online':'Offline')+' • Room: '+(u.room||'—')+' • Version: '+(u.version||'—')+' • Last seen: '+seen;
+    d.append(g);box.append(d);
+  });
+}
+function renderList(kind,el){
+  const box=$(el);box.textContent='';const items=itemArray(state.content[kind]);
+  if(!items.length){box.textContent='Nothing added yet.';return}
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='item';
+    const url=escUrl(it.url||it.media);
+    if(url&&kind!=='songs'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=url;img.alt='';d.append(img)}
+    const g=document.createElement('div');g.className='grow';
+    const isNew=it.addedAt&&Date.now()-it.addedAt<7*864e5;
+    g.textContent=(it.name||'Untitled')+(it.symbol?' '+it.symbol:'')+(isNew?'  NEW':'');
+    const b=document.createElement('button');b.className='secondary';b.textContent='Remove';
+    b.onclick=async()=>{if(!confirm((it.name||'Item')+' remove from the mod?'))return;try{await saveAdmin(n=>{if(n.content[kind])delete n.content[kind][it.id]},'Removed.')}catch(e){setStatus(e.message,'err')}};
+    d.append(g,b);box.append(d);
+  });
+}
+
+function render(){
+  renderUsers();
+  const c=state.config||{};
+  $('shutdown').checked=!!c.shutdown;$('maintenance').checked=!!c.maintenance;
+  $('maintenanceMessage').value=c.maintenanceMessage||'';
+  $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
+  $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
+  if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();renderHome();
+}
+function showPanel(){
+  $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
+  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(Date.now()-lastUse>30*60e3)return lockPanel('Panel locked after 30 idle minutes.');lightRefresh().catch(()=>{})},10000);
+}
+function lockPanel(msg){
+  key='';sessionStorage.removeItem('friendchatAdminKey');clearInterval(refreshTimer);
+  $('panel').classList.add('hidden');$('lock').classList.remove('hidden');$('password').value='';
+  if(msg)setLock(msg,'ok');
+}
+function cleanKey(v){
+  // Copy-paste me aksar backtick (`), quote, space ya line-break saath aa jata hai — woh sab hata do.
+  let k=String(v||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'');
+  if(/^[0-9a-fA-F]+$/.test(k))k=k.toLowerCase();
+  return k;
+}
+function updateKeyCount(){
+  const n=cleanKey($('password').value).length;
+  $('keyCount').textContent=n?(n+' of 48 characters.'):'The key is 48 characters long.';
+  $('keyCount').className='status '+(n===48?'ok':(n?'err':''));
+}
+$('password').addEventListener('input',updateKeyCount);
+$('showPassword').onclick=()=>{
+  const p=$('password');const show=p.type==='password';
+  p.type=show?'text':'password';$('showPassword').textContent=show?'Hide key':'Show key';
+};
+$('unlock').onclick=async()=>{
+  const k=cleanKey($('password').value);$('password').value=k;updateKeyCount();
+  if(!k)return setLock('Enter your secret key.');
+  if(k.length!==48)return setLock('The key has '+k.length+' characters; it must have 48. Copy and paste the full key.');
+  $('unlock').disabled=true;setLock('Checking password…','');
+  try{
+    await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
+    showPanel();await loadAll();loadVorbis().catch(()=>{});
+  }catch(e){
+    failures++;setLock(e.message+(failures>=3?' Wait a moment and try again.':''));
+    if(failures>=3){$('unlock').disabled=true;setTimeout(()=>$('unlock').disabled=false,15000)}
+  }finally{if(failures<3)$('unlock').disabled=false}
+};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
+$('lockBtn').onclick=()=>lockPanel('Panel locked.');
+$('refresh').onclick=()=>loadAll().catch(e=>setStatus(e.message,'err'));
+document.addEventListener('pointerdown',()=>lastUse=Date.now(),{passive:true});
+
+$('saveControl').onclick=async()=>{
+  const shut=$('shutdown').checked,maint=$('maintenance').checked;
+  if((shut||maint)&&!confirm('Turn on '+(shut?'mod shutdown':'maintenance mode')+'? Chat will stop for everyone.'))return;
+  try{await saveAdmin(n=>{n.config.shutdown=shut;n.config.maintenance=maint;n.config.maintenanceMessage=$('maintenanceMessage').value.trim()},'Controls saved.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert sent.')}catch(e){setStatus(e.message,'err')}};
+$('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert stopped.')}catch(e){setStatus(e.message,'err')}};
+$('saveUpdate').onclick=async()=>{
+  const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('The update link must start with https://','err');
+  if($('minVersion').value.trim()&&!confirm('Force update will block older versions. Continue?'))return;
+  try{await saveAdmin(n=>{n.config.latestVersion=$('latestVersion').value.trim();n.config.minVersion=$('minVersion').value.trim();n.config.updateUrl=url;n.config.updateMessage=$('updateMessage').value.trim()},'Update settings saved.')}
+  catch(e){setStatus(e.message,'err')}
+};
+
+function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsDataURL(file)})}
+async function imageData(file,kind){
+  if(file.size>8000000)throw new Error('File is over 8 MB. Choose a smaller one.');
+  const crop=kind?cropState[kind]:null;
+  const bg=kind?$(cropIds[kind][5]).checked:false;
+  if(!crop&&!bg&&file.type!=='image/webp'){
+    // Original quality: file jaisi hai waisi hi bhejo, koi resize/compress nahi.
+    return readDataUrl(file);
+  }
+  if(file.type==='image/gif')return processGif(file,crop,bg);
+  // Photo/WebP: crop + (toggle ON ho to) kinare wala background, PNG me.
+  // WebP mod nahi padh sakta, isliye woh hamesha PNG banta hai.
+  const bmp=await createImageBitmap(file);
+  const canvas=drawProcessed(bmp,bmp.width,bmp.height,crop,bg);
+  if(bmp.close)bmp.close();
+  return canvas.toDataURL('image/png');
+}
+// ---- Crop + background hatao (prompt wala kaam) ----
+// Background toggle default OFF hai. ON karne par sirf kinare se juda background
+// flood-fill se hatega — andar ke safed hisse (jaise aankhein) nahi mitenge,
+// kyunki woh kinare se jude hi nahi hote.
+const cropState={gifs:null,emojis:null};
+const lastFiles={gifs:[],emojis:[]};
+const cropIds={gifs:['gifCropWrap','gifPreview','gifCropBox','gifCropClear','gifCropApply','gifBg'],
+               emojis:['emojiCropWrap','emojiPreview','emojiCropBox','emojiCropClear','emojiCropApply','emojiBg']};
+function setupCrop(kind){
+  const [wrapId,imgId,boxId,clearId,applyId,bgId]=cropIds[kind];
+  const wrap=$(wrapId),box=$(boxId);let start=null;
+  const pos=e=>{const r=wrap.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+            y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
+  const draw=c=>{box.style.display='block';box.style.left=(c.x*100)+'%';box.style.top=(c.y*100)+'%';
+    box.style.width=(c.w*100)+'%';box.style.height=(c.h*100)+'%'};
+  wrap.addEventListener('pointerdown',e=>{start=pos(e);wrap.setPointerCapture(e.pointerId);e.preventDefault()});
+  wrap.addEventListener('pointermove',e=>{if(!start)return;const p=pos(e);
+    draw({x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
+          w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)})});
+  wrap.addEventListener('pointerup',e=>{if(!start)return;const p=pos(e);
+    const c={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
+             w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};start=null;
+    if(c.w<0.03||c.h<0.03){cropState[kind]=null;box.style.display='none';return}
+    cropState[kind]=c;draw(c);
+    setStatus('Area selected. Press Apply crop.','ok')});
+  $(clearId).onclick=()=>{cropState[kind]=null;box.style.display='none';
+    if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
+  $(applyId).onclick=()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
+  $(bgId).addEventListener('change',()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])});
+}
+setupCrop('gifs');setupCrop('emojis');
+
+// Kinare se flood-fill: sirf wohi rang hatega jo kinare se juda hai.
+function removeEdgeBackground(ctx,w,h){
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+  let tr=0,tg=0,tb=0;
+  corners.forEach(([x,y])=>{const i=(y*w+x)*4;tr+=d[i];tg+=d[i+1];tb+=d[i+2]});
+  tr/=4;tg/=4;tb/=4;
+  const tol=60*60*3,seen=new Uint8Array(w*h),stack=[];
+  const push=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const p=y*w+x;if(seen[p])return;
+    const i=p*4;if(d[i+3]===0){seen[p]=1;stack.push(p);return}
+    const dr=d[i]-tr,dg=d[i+1]-tg,db=d[i+2]-tb;
+    if(dr*dr+dg*dg+db*db<=tol){seen[p]=1;stack.push(p)}};
+  for(let x=0;x<w;x++){push(x,0);push(x,h-1)}
+  for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
+  while(stack.length){const p=stack.pop(),x=p%w,y=(p/w)|0;d[p*4+3]=0;
+    push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
+  ctx.putImageData(img,0,0);
+}
+// Crop rect (0..1) + lamba side zyada se zyada 384px, aspect ratio wahi.
+function cropRect(sw,sh,crop){
+  let x=0,y=0,w=sw,h=sh;
+  if(crop){x=Math.round(crop.x*sw);y=Math.round(crop.y*sh);
+    w=Math.max(1,Math.round(crop.w*sw));h=Math.max(1,Math.round(crop.h*sh));
+    x=Math.min(x,sw-w);y=Math.min(y,sh-h)}
+  const s=Math.min(1,384/Math.max(w,h));
+  return {x,y,w,h,ow:Math.max(1,Math.round(w*s)),oh:Math.max(1,Math.round(h*s))};
+}
+function drawProcessed(source,sw,sh,crop,bg){
+  const r=cropRect(sw,sh,crop),canvas=document.createElement('canvas');
+  canvas.width=r.ow;canvas.height=r.oh;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,r.x,r.y,r.w,r.h,0,0,r.ow,r.oh);
+  if(bg)removeEdgeBackground(ctx,r.ow,r.oh);
+  return canvas;
+}
+// GIF dobara banana: saare frame aur unka delay bachakar, loop bhi wahi.
+function gifPalette(){
+  const pal=[[0,0,0]];
+  for(let r=0;r<6;r++)for(let g=0;g<7;g++)for(let b=0;b<6;b++)
+    pal.push([Math.round(r*255/5),Math.round(g*255/6),Math.round(b*255/5)]);
+  while(pal.length<256)pal.push([0,0,0]);
+  return pal;
+}
+function gifIndex(r,g,b){
+  const ri=Math.round(r/255*5),gi=Math.round(g/255*6),bi=Math.round(b/255*5);
+  return 1+ri*42+gi*6+bi;
+}
+function gifLzw(indices,minCode){
+  const out=[];let cur=0,bits=0;
+  const emit=(code,size)=>{cur|=code<<bits;bits+=size;
+    while(bits>=8){out.push(cur&255);cur>>=8;bits-=8}};
+  const clear=1<<minCode,eoi=clear+1;
+  let dict,next,codeSize;
+  const reset=()=>{dict=new Map();next=eoi+1;codeSize=minCode+1};
+  reset();emit(clear,codeSize);
+  let prefix=[indices[0]];
+  for(let i=1;i<indices.length;i++){
+    const k=indices[i],joined=prefix.concat(k),key=joined.join(',');
+    if(dict.has(key)){prefix=joined;continue}
+    emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
+    if(next<4096){dict.set(key,next++);
+      if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++}
+    else{emit(clear,codeSize);reset()}
+    prefix=[k];
+  }
+  emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
+  emit(eoi,codeSize);
+  if(bits>0)out.push(cur&255);
+  return out;
+}
+async function processGif(file,crop,bg){
+  if(!window.ImageDecoder)throw new Error('This browser cannot crop GIFs. Clear the crop or use a photo.');
+  const dec=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});
+  await dec.tracks.ready;
+  const count=dec.tracks.selectedTrack.frameCount;
+  const frames=[];
+  for(let i=0;i<count;i++){
+    const {image}=await dec.decode({frameIndex:i});
+    const canvas=drawProcessed(image,image.displayWidth,image.displayHeight,crop,bg);
+    frames.push({canvas,delay:Math.max(2,Math.round((image.duration||100000)/10000))});
+    image.close();
+  }
+  dec.close();
+  if(!frames.length)throw new Error('No frames found in the GIF.');
+  const w=frames[0].canvas.width,h=frames[0].canvas.height,pal=gifPalette();
+  const bytes=[];
+  const pushStr=s=>{for(const ch of s)bytes.push(ch.charCodeAt(0))};
+  const push16=v=>{bytes.push(v&255,(v>>8)&255)};
+  pushStr('GIF89a');push16(w);push16(h);bytes.push(0xF7,0,0);
+  pal.forEach(c=>bytes.push(c[0],c[1],c[2]));
+  bytes.push(0x21,0xFF,11);pushStr('NETSCAPE2.0');bytes.push(3,1,0,0,0);
+  for(const f of frames){
+    const d=f.canvas.getContext('2d').getImageData(0,0,w,h).data;
+    const idx=new Uint8Array(w*h);
+    for(let p=0;p<w*h;p++){const i=p*4;
+      idx[p]=d[i+3]<128?0:gifIndex(d[i],d[i+1],d[i+2])}
+    bytes.push(0x21,0xF9,4,0x09);push16(f.delay);bytes.push(0,0);
+    bytes.push(0x2C);push16(0);push16(0);push16(w);push16(h);bytes.push(0);
+    bytes.push(8);
+    const lzw=gifLzw(idx,8);
+    for(let i=0;i<lzw.length;i+=255){
+      const chunk=lzw.slice(i,i+255);bytes.push(chunk.length,...chunk)}
+    bytes.push(0);
+  }
+  bytes.push(0x3B);
+  const blob=new Blob([new Uint8Array(bytes)],{type:'image/gif'});
+  if(blob.size>8000000)throw new Error('The GIF is still over 8 MB after cropping. Use a smaller one.');
+  return readDataUrl(blob);
+}
+function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
+// Converter panel ke ANDAR embed hai (neeche text block me) - alag file load/cache ka jhanjhat khatm.
+let vorbisPromise=null;
+async function loadVorbis(){
+  if(window.FriendChatVorbis)return;
+  if(vorbisPromise)return vorbisPromise;
+  vorbisPromise=loadVorbisOnce().catch(e=>{vorbisPromise=null;throw e});
+  return vorbisPromise;
+}
+async function loadVorbisOnce(){
+  if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
+  const el=document.getElementById('vorbisEncoderSrc');
+  if(!el||!el.textContent)throw new Error('Converter missing. Refresh and choose the file again.');
+  const src=el.textContent;
+  // Encoder ko IIFE me lapeto: panel me top-level 'let key' hai aur encoder me
+  // 'var key' — bina lapete SyntaxError aata tha aur converter kabhi chalta hi nahi tha.
+  const wrapped='(function(){\n'+src+'\n})();';
+  let lastErr=null;
+  const capture=e=>{lastErr=(e&&(e.message||e.error&&e.error.message))||lastErr};
+  window.addEventListener('error',capture);
+  try{
+    // Pehla tareeka: embed code se hi blob script banao (koi internet load nahi).
+    try{
+      await new Promise((res,rej)=>{
+        const url=URL.createObjectURL(new Blob([wrapped],{type:'text/javascript'}));
+        const sc=document.createElement('script');sc.src=url;
+        sc.onload=()=>{URL.revokeObjectURL(url);window.FriendChatVorbis?res():rej(new Error(lastErr||'converter not ready'))};
+        sc.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(lastErr||'converter script did not run'))};
+        document.head.append(sc);
+      });
+      return;
+    }catch(e1){
+      // Dusra tareeka: wahi code inline script se chalao.
+      const sc=document.createElement('script');sc.textContent=wrapped;document.head.append(sc);sc.remove();
+      if(window.FriendChatVorbis)return;
+      throw new Error('Converter failed to load ('+(lastErr||e1.message)+'). Refresh and choose the file again.');
+    }
+  }finally{window.removeEventListener('error',capture)}
+  if(!window.FriendChatVorbis)throw new Error('Converter did not start. Refresh and choose the file again.');
+}
+async function songToOgg(file){
+  const isOgg=/\.ogg$/i.test(file.name)||file.type==='audio/ogg';
+  if(isOgg){
+    if(file.size>6000000)throw new Error('Song is over 6 MB. Use a smaller OGG.');
+    return readDataUrl(file);
+  }
+  if(file.size>120000000)throw new Error('File is over 120 MB.');
+  setStatus('Extracting audio…','ok');$('songInfo').textContent='Extracting audio…';
+  let audio;
+  const raw=await file.arrayBuffer();
+  try{
+    const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
+    audio=await ctx.decodeAudioData(raw.slice(0));
+  }catch(e1){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      const ctx2=new AC();
+      audio=await ctx2.decodeAudioData(raw.slice(0));
+      ctx2.close();
+    }catch(e2){
+      throw new Error(file.name+': no audio found. Try MP3, WAV, M4A, MP4 or WebM.');
+    }
+  }
+  if(audio.duration>900)throw new Error('Song is longer than 15 minutes.');
+  await loadVorbis();
+  // Pehle achhi quality; 6 MB se bada bane to quality ghata kar dobara
+  for(const q of [0.4,0.1,-0.1]){
+    setStatus('Converting to OGG… 0%','ok');$('songInfo').textContent='Converting to OGG… 0%';
+    const blob=await window.FriendChatVorbis.encode(audio,q,p=>{
+      setStatus('Converting to OGG… '+Math.round(p*100)+'%','ok');
+      $('songInfo').textContent='Converting to OGG… '+Math.round(p*100)+'%';
+    });
+    if(blob.size<=6000000){
+      setStatus('Converted ('+Math.round(blob.size/1024)+' KB OGG). Listen, then publish.','ok');
+      return readDataUrl(blob);
+    }
+  }
+  throw new Error('Still over 6 MB after converting. Use a shorter song.');
+}
+async function prepareOne(kind,file){
+  let url;
+  if(kind==='songs'){
+    if(!/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|mp4|webm|mov|m4v|3gp)$/i.test(file.name)&&!/^(audio|video)\//.test(file.type||''))
+      throw new Error(file.name+' is not a song or video file.');
+    url=await songToOgg(file);
+  }else url=await imageData(file,kind);
+  if(url.length>11000000)throw new Error(file.name+' is too large (8 MB limit).');
+  return {url,file,name:baseName(file.name)||'Untitled'};
+}
+const publishBtn={gifs:'publishGif',songs:'publishSong',emojis:'publishEmoji'};
+const publishLabel={gifs:'Publish GIFs',songs:'Publish songs',emojis:'Publish emojis'};
+const infoId={gifs:'gifInfo',songs:'songInfo',emojis:'emojiInfo'};
+async function prepare(kind,filesInput){
+  // Song ek hi file hoti hai, GIF/emoji kai — dono ko list bana lo.
+  // Pehle song ki ek File ko list samajh kar code atak jata tha, isliye publish button band rehta tha.
+  const files=filesInput instanceof File?[filesInput]:[...(filesInput||[])];
+  if(!files.length)return;
+  if(kind!=='songs')lastFiles[kind]=files;
+  const btn=$(publishBtn[kind]);
+  btn.disabled=true;btn.textContent=kind==='songs'?'Converting…':'Preparing…';
+  $(infoId[kind]).textContent=kind==='songs'?'Converting…':'Preparing files…';
+  try{
+    setStatus(files.length+' file(s) being prepared…','ok');
+    const items=[],failed=[];
+    for(let i=0;i<files.length;i++){
+      const file=files[i];
+      if(kind==='songs')$(infoId[kind]).textContent='Converting '+(i+1)+'/'+files.length+': '+file.name;
+      try{items.push(await prepareOne(kind,file))}
+      catch(e){failed.push(e.message)}
+    }
+    if(!items.length)throw new Error(failed.join(' ')||'No file could be prepared.');
+    if(kind==='songs'){
+      prepared.songs=items;
+      if(items.length===1&&!$('songName').value.trim())$('songName').value=items[0].name;
+      $('songPreview').src=items[0].url;$('songPreview').classList.remove('hidden');
+      $('songInfo').textContent=items.length+' song(s) converted: '+items.map(i=>i.name).join(', ')
+        +(failed.length?' | Failed: '+failed.join(' '):'')+'. Ready to publish.';
+    }else{
+      prepared[kind]=items;
+      const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
+      pre.src=items[0].url;$(cropIds[kind][0]).classList.remove('hidden');
+      info.textContent=items.length+' file(s) ready: '+items.map(i=>i.name).join(', ');
+    }
+    btn.textContent=publishLabel[kind];btn.disabled=false;
+    setStatus(items.length+' file(s) ready. Check the preview, then publish.','ok');
+  }catch(e){
+    prepared[kind]=[];
+    btn.textContent=publishLabel[kind];btn.disabled=true;
+    $(infoId[kind]).textContent='Failed: '+e.message+' Choose the file again.';
+    setStatus(e.message,'err');
+  }
+}
+$('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files));
+$('songFile').addEventListener('change',e=>prepare('songs',e.target.files));
+$('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files));
+async function publish(kind,nameId,symbol=''){
+  const btn=$(publishBtn[kind]);
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='Publishing…';
+  try{
+    if(kind==='songs'){
+      const items=prepared.songs;if(!items.length)throw new Error('Choose a file and wait for conversion first.');
+      const typed=$(nameId).value.trim();
+      await saveAdmin(n=>{
+        n.content.songs=n.content.songs||{};
+        items.forEach((p,i)=>{
+          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
+          const name=(items.length===1&&typed)?typed:p.name;
+          n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()};
+        });
+      },items.length+' song(s) published.');
+      prepared.songs=[];$(nameId).value='';
+      $('songInfo').textContent=items.length+' song(s) published.';
+    }else{
+      const items=prepared[kind];if(!items.length)throw new Error('Choose a file first.');
+      const typed=$(nameId).value.trim();
+      await saveAdmin(n=>{
+        n.content[kind]=n.content[kind]||{};
+        items.forEach((p,i)=>{
+          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
+          const name=(items.length===1&&typed)?typed:p.name;
+          n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
+        });
+      },items.length+' file(s) published.');
+      prepared[kind]=[];$(nameId).value='';
+    }
+    btn.textContent=publishLabel[kind];btn.disabled=true;
+  }catch(e){
+    btn.textContent=publishLabel[kind];
+    btn.disabled=!prepared[kind].length;
+    $(infoId[kind]).textContent='Publish failed: '+e.message;
+    setStatus(e.message,'err');
+  }
+}
+$('publishGif').onclick=()=>publish('gifs','gifName');
+$('publishSong').onclick=()=>publish('songs','songName');
+$('publishEmoji').onclick=()=>publish('emojis','emojiName',$('emojiSymbol').value.trim());
+
+
+function themeFromInputs(){
+  return {name:$('themeName').value.trim()||'Custom Theme',header:$('thHeader').value,bg:$('thBg').value,
+    mine:$('thMine').value,other:$('thOther').value,otherText:$('thText').value,accent:$('thAccent').value};
+}
+function themePreview(){
+  const t=themeFromInputs();
+  $('tpHeader').style.background=t.header;$('tpBody').style.background=t.bg;
+  $('tpOther').style.background=t.other;$('tpOther').style.color=t.otherText;
+  $('tpMine').style.background=t.mine;
+}
+function fillTheme(t){
+  if(!t)return;
+  $('themeName').value=t.name||'';$('thHeader').value=t.header||'#d62852';$('thBg').value=t.bg||'#fff8ee';
+  $('thMine').value=t.mine||'#d62852';$('thOther').value=t.other||'#ffe4eb';
+  $('thText').value=t.otherText||'#431822';$('thAccent').value=t.accent||'#d62852';themePreview();
+}
+function renderThemes(){
+  const ct=(state.config||{}).customTheme;
+  $('themeState').textContent=ct&&ct.enabled?('Custom theme is on: '+(ct.name||'Custom Theme')+''):'Custom theme is off. Everyone uses their own theme.';
+  $('themeState').className='status '+(ct&&ct.enabled?'ok':'');
+  if(!themeDirty&&ct)fillTheme(ct);
+  const box=$('themeList');box.textContent='';
+  const items=itemArray(state.content.themes);
+  if(!items.length){box.textContent='No saved themes yet.';return}
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='item';
+    const g=document.createElement('div');g.className='grow';
+    [it.header,it.bg,it.mine,it.other,it.accent].forEach(c=>{const sp=document.createElement('span');sp.className='sw';sp.style.background=c||'#fff';g.append(sp)});
+    g.append(document.createTextNode(' '+(it.name||'Custom Theme')));
+    const lagao=document.createElement('button');lagao.textContent='Apply';
+    lagao.onclick=async()=>{try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...it,enabled:true,addedAt:Date.now()}},(it.name||'Theme')+' applied to everyone.')}catch(e){setStatus(e.message,'err')}};
+    const hatao=document.createElement('button');hatao.className='secondary';hatao.textContent='Remove';
+    hatao.onclick=async()=>{if(!confirm((it.name||'Theme')+' remove from the list?'))return;try{await saveAdmin(n=>{if(n.content.themes)delete n.content.themes[it.id]},'Theme removed.')}catch(e){setStatus(e.message,'err')}};
+    d.append(g,lagao,hatao);box.append(d);
+  });
+}
+['themeName','thHeader','thBg','thMine','thOther','thText','thAccent'].forEach(id=>{
+  $(id).addEventListener('input',()=>{themeDirty=true;themePreview()});
+});
+$('applyTheme').onclick=async()=>{
+  const t=themeFromInputs();
+  try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...t,enabled:true,addedAt:Date.now()}},t.name+' applied to everyone.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('stopTheme').onclick=async()=>{
+  try{themeDirty=false;await saveAdmin(n=>{const old=n.config.customTheme||themeFromInputs();n.config.customTheme={...old,enabled:false}},'Custom theme turned off.')}
+  catch(e){setStatus(e.message,'err')}
+};
+$('addTheme').onclick=async()=>{
+  const t=themeFromInputs();
+  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  try{themeDirty=false;await saveAdmin(n=>{n.content.themes=n.content.themes||{};n.content.themes[id]={...t,addedAt:Date.now()}},t.name+' added to the theme list.')}
+  catch(e){setStatus(e.message,'err')}
+};
+themePreview();
+
+// ---- Dashboard, tabs, wave style ----
+let busy=false;
+async function lightRefresh(){
+  if(busy||document.hidden||!key)return;busy=true;
+  try{
+    const [config,presence]=await Promise.all([req('/admin/config'),req('/presence')]);
+    if(!key)return;
+    state.presence=presence||{};
+    if(JSON.stringify(config||{})!==JSON.stringify(state.config)){state.config=config||{};render()}
+    else{renderUsers();renderHome()}
+  }finally{busy=false}
+}
+const waveOf=()=>['smooth','pulse'].includes(state.config.waveStyle)?state.config.waveStyle:'bars';
+function renderHome(){
+  const c=state.config||{};
+  $('sumOnline').textContent=Object.values(state.presence||{}).filter(u=>u&&Date.now()-(u.lastSeen||0)<90000).length;
+  $('sumMod').textContent=c.shutdown?'Shutdown ON':c.maintenance?'Maintenance ON':'Live';
+  $('tileMod').classList.toggle('on',!!(c.shutdown||c.maintenance));
+  $('sumAlert').textContent=c.alert&&c.alert.active?(c.alert.title||'Admin Alert'):'None';
+  $('sumTheme').textContent=c.customTheme&&c.customTheme.enabled?(c.customTheme.name||'Custom'):'Default';
+  document.querySelectorAll('[data-wave]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wave===waveOf()));
+}
+function setView(v){
+  $('panel').dataset.view=v;
+  document.querySelectorAll('nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));
+document.querySelectorAll('[data-wave]').forEach(b=>b.onclick=async()=>{
+  try{await saveAdmin(n=>{n.config.waveStyle=b.dataset.wave},'Wave style saved: '+b.textContent)}
+  catch(e){setStatus(e.message,'err')}
+});
+let lastDraw=0;
+function drawWave(t){
+  requestAnimationFrame(drawWave);
+  const cv=$('wave');if(t-lastDraw<33||!cv.offsetParent)return;lastDraw=t;
+  const g=cv.getContext('2d'),style=waveOf(),h=i=>8+28*Math.abs(Math.sin(t/300+i*.45)*Math.sin(t/770+i*.17));
+  g.clearRect(0,0,600,90);g.fillStyle=g.strokeStyle='#ff8fa8';g.lineWidth=4;g.beginPath();
+  for(let i=0;i<30;i++){const x=10+i*20,a=h(i);
+    if(style==='bars')g.fillRect(x-5,45-a,10,a*2);
+    else if(style==='smooth'){const y=45+(i%2?a:-a);i?g.quadraticCurveTo(x-10,y,x,45):g.moveTo(x,45)}
+    else{g.beginPath();g.arc(x,45,2+a/5,0,7);g.fill()}
+  }
+  if(style==='smooth')g.stroke();
+}
+requestAnimationFrame(drawWave);
+setView('home');
+
+if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Enter your password again.'))}
+
+// ---- Panel v13: turant tap feedback + ripple + click pop ----
+(function(){
+  const pressable='button,.switch,input[type=file]';
+  function ripple(btn,x,y){
+    if(btn.disabled)return;
+    const r=btn.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
+    const sp=document.createElement('span');sp.className='ripple';
+    sp.style.width=sp.style.height=d+'px';
+    sp.style.left=(x-r.left)+'px';sp.style.top=(y-r.top)+'px';
+    btn.appendChild(sp);setTimeout(()=>sp.remove(),600);
+  }
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest(pressable);
+    if(!b||b.disabled)return;
+    b.classList.add('pressed');
+    if(b.tagName==='BUTTON')ripple(b,e.clientX,e.clientY);
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+    // Tab/tile: click ka wait nahi, ungli lagte hi switch
+    if(b.dataset&&b.dataset.go&&e.isPrimary!==false){
+      b.dataset.goAt=String(Date.now());
+      setView(b.dataset.go);
+      e.preventDefault();
+    }
+    // Wave: pehle visual turant, save click par hoga
+    if(b.dataset&&b.dataset.wave){
+      document.querySelectorAll('[data-wave]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    }
+  },{passive:false});
+  const release=e=>{
+    document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
+  };
+  document.addEventListener('pointerup',release,{passive:true});
+  document.addEventListener('pointercancel',release,{passive:true});
+  document.addEventListener('pointerleave',release,{passive:true});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('button');
+    if(!b||b.disabled)return;
+    // pointerdown par tab switch ho chuka hai, dobara click rok do
+    if(b.dataset&&b.dataset.go&&Date.now()-Number(b.dataset.goAt||0)<700){
+      e.preventDefault();e.stopPropagation();return;
+    }
+    b.classList.remove('clicked');void b.offsetWidth;b.classList.add('clicked');
+    setTimeout(()=>b.classList.remove('clicked'),420);
+  },true);
+})();
+</script>
 <script type="text/plain" id="vorbisEncoderSrc">
 /* Ogg Vorbis encoder (libvorbis by Xiph.Org Foundation, BSD license) - MP3/video ko OGG banane ke liye */
 var Module = { print: function(){}, printErr: function(){} };
@@ -32711,588 +33410,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Module;
   window.FriendChatVorbis = { encode: encode };
 })();
 
-</script>
-<script>
-'use strict';
-const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app';
-const $=id=>document.getElementById(id);
-let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'').toLowerCase();
-let state={config:{},content:{},presence:{}};
-let prepared={gifs:[],songs:[],emojis:[]};
-let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
-
-function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
-function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
-function setLock(msg,type='err'){const e=$('lockStatus');e.textContent=msg;e.className='status '+type}
-async function req(path,method='GET',body){
-  const r=await fetch(DB+path+'.json',{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
-  if(!r.ok)throw new Error(r.status===401?'Wrong password, or Firebase rules denied access.':'Firebase error '+r.status);
-  return r.json();
-}
-async function verify(k){
-  // Sirf _k PATCH hota hai; config/content same rehte hain. Rules sahi key par hi allow karte hain.
-  await req('/admin','PATCH',{_k:k});
-}
-async function loadAll(show=true){
-  const [config,content,presence]=await Promise.all([req('/admin/config'),req('/admin/content'),req('/presence')]);
-  state={config:config||{},content:content||{},presence:presence||{}};
-  render();
-  if(show)setStatus('Data loaded. The mod is online.','ok');
-}
-async function saveAdmin(mutator,success){
-  if(!key)throw new Error('Unlock the panel first.');
-  const [config,content]=await Promise.all([req('/admin/config'),req('/admin/content')]);
-  const next={config:config||{},content:content||{}};
-  mutator(next);
-  // YouTube/Reels pura hata diya: purana data bhi saaf kar do
-  delete next.config.reelsApi;delete next.config.reelsCats;delete next.content.reels;
-  await req('/admin','PUT',{_k:key,config:next.config,content:next.content});
-  state.config=next.config;state.content=next.content;render();setStatus(success,'ok');
-}
-function itemArray(map){return Object.entries(map||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0))}
-function renderUsers(){
-  const now=Date.now();const users=Object.values(state.presence||{}).filter(u=>u&&typeof u==='object');
-  const online=users.filter(u=>now-(u.lastSeen||0)<90000);
-  $('onlinePill').textContent=online.length+' online / '+users.length+' total';
-  const rooms=[...new Set(online.map(u=>u.room).filter(Boolean))];
-  $('rooms').textContent=rooms.length?('Rooms: '+rooms.join(', ')):'No active rooms.';
-  const box=$('users');box.textContent='';
-  if(!users.length){box.textContent='No users yet.';return}
-  users.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).forEach(u=>{
-    const d=document.createElement('div');d.className='item';
-    const g=document.createElement('div');g.className='grow';
-    const seen=u.lastSeen?new Date(u.lastSeen).toLocaleString('hi-IN'):'—';
-    g.textContent=(u.name||'Unknown')+' • '+(now-(u.lastSeen||0)<90000?'Online':'Offline')+' • Room: '+(u.room||'—')+' • Version: '+(u.version||'—')+' • Last seen: '+seen;
-    d.append(g);box.append(d);
-  });
-}
-function renderList(kind,el){
-  const box=$(el);box.textContent='';const items=itemArray(state.content[kind]);
-  if(!items.length){box.textContent='Nothing added yet.';return}
-  items.forEach(it=>{
-    const d=document.createElement('div');d.className='item';
-    const url=escUrl(it.url||it.media);
-    if(url&&kind!=='songs'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=url;img.alt='';d.append(img)}
-    const g=document.createElement('div');g.className='grow';
-    const isNew=it.addedAt&&Date.now()-it.addedAt<7*864e5;
-    g.textContent=(it.name||'Untitled')+(it.symbol?' '+it.symbol:'')+(isNew?'  NEW':'');
-    const b=document.createElement('button');b.className='secondary';b.textContent='Remove';
-    b.onclick=async()=>{if(!confirm((it.name||'Item')+' remove from the mod?'))return;try{await saveAdmin(n=>{if(n.content[kind])delete n.content[kind][it.id]},'Removed.')}catch(e){setStatus(e.message,'err')}};
-    d.append(g,b);box.append(d);
-  });
-}
-
-function render(){
-  renderUsers();
-  const c=state.config||{};
-  $('shutdown').checked=!!c.shutdown;$('maintenance').checked=!!c.maintenance;
-  $('maintenanceMessage').value=c.maintenanceMessage||'';
-  $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
-  $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
-  if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
-  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();renderHome();
-}
-function showPanel(){
-  $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
-  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(Date.now()-lastUse>30*60e3)return lockPanel('Panel locked after 30 idle minutes.');lightRefresh().catch(()=>{})},10000);
-}
-function lockPanel(msg){
-  key='';sessionStorage.removeItem('friendchatAdminKey');clearInterval(refreshTimer);
-  $('panel').classList.add('hidden');$('lock').classList.remove('hidden');$('password').value='';
-  if(msg)setLock(msg,'ok');
-}
-function cleanKey(v){
-  // Copy-paste me aksar backtick (`), quote, space ya line-break saath aa jata hai — woh sab hata do.
-  let k=String(v||'').replace(/[\s`'"\u200b-\u200d\ufeff]/g,'');
-  if(/^[0-9a-fA-F]+$/.test(k))k=k.toLowerCase();
-  return k;
-}
-function updateKeyCount(){
-  const n=cleanKey($('password').value).length;
-  $('keyCount').textContent=n?(n+' of 48 characters.'):'The key is 48 characters long.';
-  $('keyCount').className='status '+(n===48?'ok':(n?'err':''));
-}
-$('password').addEventListener('input',updateKeyCount);
-$('showPassword').onclick=()=>{
-  const p=$('password');const show=p.type==='password';
-  p.type=show?'text':'password';$('showPassword').textContent=show?'Hide key':'Show key';
-};
-$('unlock').onclick=async()=>{
-  const k=cleanKey($('password').value);$('password').value=k;updateKeyCount();
-  if(!k)return setLock('Enter your secret key.');
-  if(k.length!==48)return setLock('The key has '+k.length+' characters; it must have 48. Copy and paste the full key.');
-  $('unlock').disabled=true;setLock('Checking password…','');
-  try{
-    await verify(k);key=k;sessionStorage.setItem('friendchatAdminKey',k);failures=0;
-    showPanel();await loadAll();loadVorbis().catch(()=>{});
-  }catch(e){
-    failures++;setLock(e.message+(failures>=3?' Wait a moment and try again.':''));
-    if(failures>=3){$('unlock').disabled=true;setTimeout(()=>$('unlock').disabled=false,15000)}
-  }finally{if(failures<3)$('unlock').disabled=false}
-};
-$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
-$('lockBtn').onclick=()=>lockPanel('Panel locked.');
-$('refresh').onclick=()=>loadAll().catch(e=>setStatus(e.message,'err'));
-document.addEventListener('pointerdown',()=>lastUse=Date.now(),{passive:true});
-
-$('saveControl').onclick=async()=>{
-  const shut=$('shutdown').checked,maint=$('maintenance').checked;
-  if((shut||maint)&&!confirm('Turn on '+(shut?'mod shutdown':'maintenance mode')+'? Chat will stop for everyone.'))return;
-  try{await saveAdmin(n=>{n.config.shutdown=shut;n.config.maintenance=maint;n.config.maintenanceMessage=$('maintenanceMessage').value.trim()},'Controls saved.')}
-  catch(e){setStatus(e.message,'err')}
-};
-$('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert sent.')}catch(e){setStatus(e.message,'err')}};
-$('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert stopped.')}catch(e){setStatus(e.message,'err')}};
-$('saveUpdate').onclick=async()=>{
-  const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('The update link must start with https://','err');
-  if($('minVersion').value.trim()&&!confirm('Force update will block older versions. Continue?'))return;
-  try{await saveAdmin(n=>{n.config.latestVersion=$('latestVersion').value.trim();n.config.minVersion=$('minVersion').value.trim();n.config.updateUrl=url;n.config.updateMessage=$('updateMessage').value.trim()},'Update settings saved.')}
-  catch(e){setStatus(e.message,'err')}
-};
-
-function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsDataURL(file)})}
-async function imageData(file,kind){
-  if(file.size>8000000)throw new Error('File is over 8 MB. Choose a smaller one.');
-  const crop=kind?cropState[kind]:null;
-  const bg=kind?$(cropIds[kind][5]).checked:false;
-  if(!crop&&!bg&&file.type!=='image/webp'){
-    // Original quality: file jaisi hai waisi hi bhejo, koi resize/compress nahi.
-    return readDataUrl(file);
-  }
-  if(file.type==='image/gif')return processGif(file,crop,bg);
-  // Photo/WebP: crop + (toggle ON ho to) kinare wala background, PNG me.
-  // WebP mod nahi padh sakta, isliye woh hamesha PNG banta hai.
-  const bmp=await createImageBitmap(file);
-  const canvas=drawProcessed(bmp,bmp.width,bmp.height,crop,bg);
-  if(bmp.close)bmp.close();
-  return canvas.toDataURL('image/png');
-}
-// ---- Crop + background hatao (prompt wala kaam) ----
-// Background toggle default OFF hai. ON karne par sirf kinare se juda background
-// flood-fill se hatega — andar ke safed hisse (jaise aankhein) nahi mitenge,
-// kyunki woh kinare se jude hi nahi hote.
-const cropState={gifs:null,emojis:null};
-const lastFiles={gifs:[],emojis:[]};
-const cropIds={gifs:['gifCropWrap','gifPreview','gifCropBox','gifCropClear','gifCropApply','gifBg'],
-               emojis:['emojiCropWrap','emojiPreview','emojiCropBox','emojiCropClear','emojiCropApply','emojiBg']};
-function setupCrop(kind){
-  const [wrapId,imgId,boxId,clearId,applyId,bgId]=cropIds[kind];
-  const wrap=$(wrapId),box=$(boxId);let start=null;
-  const pos=e=>{const r=wrap.getBoundingClientRect();
-    return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
-            y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
-  const draw=c=>{box.style.display='block';box.style.left=(c.x*100)+'%';box.style.top=(c.y*100)+'%';
-    box.style.width=(c.w*100)+'%';box.style.height=(c.h*100)+'%'};
-  wrap.addEventListener('pointerdown',e=>{start=pos(e);wrap.setPointerCapture(e.pointerId);e.preventDefault()});
-  wrap.addEventListener('pointermove',e=>{if(!start)return;const p=pos(e);
-    draw({x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
-          w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)})});
-  wrap.addEventListener('pointerup',e=>{if(!start)return;const p=pos(e);
-    const c={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
-             w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};start=null;
-    if(c.w<0.03||c.h<0.03){cropState[kind]=null;box.style.display='none';return}
-    cropState[kind]=c;draw(c);
-    setStatus('Area selected. Press Apply crop.','ok')});
-  $(clearId).onclick=()=>{cropState[kind]=null;box.style.display='none';
-    if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
-  $(applyId).onclick=()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
-  $(bgId).addEventListener('change',()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])});
-}
-setupCrop('gifs');setupCrop('emojis');
-
-// Kinare se flood-fill: sirf wohi rang hatega jo kinare se juda hai.
-function removeEdgeBackground(ctx,w,h){
-  const img=ctx.getImageData(0,0,w,h),d=img.data;
-  const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
-  let tr=0,tg=0,tb=0;
-  corners.forEach(([x,y])=>{const i=(y*w+x)*4;tr+=d[i];tg+=d[i+1];tb+=d[i+2]});
-  tr/=4;tg/=4;tb/=4;
-  const tol=60*60*3,seen=new Uint8Array(w*h),stack=[];
-  const push=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const p=y*w+x;if(seen[p])return;
-    const i=p*4;if(d[i+3]===0){seen[p]=1;stack.push(p);return}
-    const dr=d[i]-tr,dg=d[i+1]-tg,db=d[i+2]-tb;
-    if(dr*dr+dg*dg+db*db<=tol){seen[p]=1;stack.push(p)}};
-  for(let x=0;x<w;x++){push(x,0);push(x,h-1)}
-  for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
-  while(stack.length){const p=stack.pop(),x=p%w,y=(p/w)|0;d[p*4+3]=0;
-    push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
-  ctx.putImageData(img,0,0);
-}
-// Crop rect (0..1) + lamba side zyada se zyada 384px, aspect ratio wahi.
-function cropRect(sw,sh,crop){
-  let x=0,y=0,w=sw,h=sh;
-  if(crop){x=Math.round(crop.x*sw);y=Math.round(crop.y*sh);
-    w=Math.max(1,Math.round(crop.w*sw));h=Math.max(1,Math.round(crop.h*sh));
-    x=Math.min(x,sw-w);y=Math.min(y,sh-h)}
-  const s=Math.min(1,384/Math.max(w,h));
-  return {x,y,w,h,ow:Math.max(1,Math.round(w*s)),oh:Math.max(1,Math.round(h*s))};
-}
-function drawProcessed(source,sw,sh,crop,bg){
-  const r=cropRect(sw,sh,crop),canvas=document.createElement('canvas');
-  canvas.width=r.ow;canvas.height=r.oh;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(source,r.x,r.y,r.w,r.h,0,0,r.ow,r.oh);
-  if(bg)removeEdgeBackground(ctx,r.ow,r.oh);
-  return canvas;
-}
-// GIF dobara banana: saare frame aur unka delay bachakar, loop bhi wahi.
-function gifPalette(){
-  const pal=[[0,0,0]];
-  for(let r=0;r<6;r++)for(let g=0;g<7;g++)for(let b=0;b<6;b++)
-    pal.push([Math.round(r*255/5),Math.round(g*255/6),Math.round(b*255/5)]);
-  while(pal.length<256)pal.push([0,0,0]);
-  return pal;
-}
-function gifIndex(r,g,b){
-  const ri=Math.round(r/255*5),gi=Math.round(g/255*6),bi=Math.round(b/255*5);
-  return 1+ri*42+gi*6+bi;
-}
-function gifLzw(indices,minCode){
-  const out=[];let cur=0,bits=0;
-  const emit=(code,size)=>{cur|=code<<bits;bits+=size;
-    while(bits>=8){out.push(cur&255);cur>>=8;bits-=8}};
-  const clear=1<<minCode,eoi=clear+1;
-  let dict,next,codeSize;
-  const reset=()=>{dict=new Map();next=eoi+1;codeSize=minCode+1};
-  reset();emit(clear,codeSize);
-  let prefix=[indices[0]];
-  for(let i=1;i<indices.length;i++){
-    const k=indices[i],joined=prefix.concat(k),key=joined.join(',');
-    if(dict.has(key)){prefix=joined;continue}
-    emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
-    if(next<4096){dict.set(key,next++);
-      if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++}
-    else{emit(clear,codeSize);reset()}
-    prefix=[k];
-  }
-  emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
-  emit(eoi,codeSize);
-  if(bits>0)out.push(cur&255);
-  return out;
-}
-async function processGif(file,crop,bg){
-  if(!window.ImageDecoder)throw new Error('This browser cannot crop GIFs. Clear the crop or use a photo.');
-  const dec=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});
-  await dec.tracks.ready;
-  const count=dec.tracks.selectedTrack.frameCount;
-  const frames=[];
-  for(let i=0;i<count;i++){
-    const {image}=await dec.decode({frameIndex:i});
-    const canvas=drawProcessed(image,image.displayWidth,image.displayHeight,crop,bg);
-    frames.push({canvas,delay:Math.max(2,Math.round((image.duration||100000)/10000))});
-    image.close();
-  }
-  dec.close();
-  if(!frames.length)throw new Error('No frames found in the GIF.');
-  const w=frames[0].canvas.width,h=frames[0].canvas.height,pal=gifPalette();
-  const bytes=[];
-  const pushStr=s=>{for(const ch of s)bytes.push(ch.charCodeAt(0))};
-  const push16=v=>{bytes.push(v&255,(v>>8)&255)};
-  pushStr('GIF89a');push16(w);push16(h);bytes.push(0xF7,0,0);
-  pal.forEach(c=>bytes.push(c[0],c[1],c[2]));
-  bytes.push(0x21,0xFF,11);pushStr('NETSCAPE2.0');bytes.push(3,1,0,0,0);
-  for(const f of frames){
-    const d=f.canvas.getContext('2d').getImageData(0,0,w,h).data;
-    const idx=new Uint8Array(w*h);
-    for(let p=0;p<w*h;p++){const i=p*4;
-      idx[p]=d[i+3]<128?0:gifIndex(d[i],d[i+1],d[i+2])}
-    bytes.push(0x21,0xF9,4,0x09);push16(f.delay);bytes.push(0,0);
-    bytes.push(0x2C);push16(0);push16(0);push16(w);push16(h);bytes.push(0);
-    bytes.push(8);
-    const lzw=gifLzw(idx,8);
-    for(let i=0;i<lzw.length;i+=255){
-      const chunk=lzw.slice(i,i+255);bytes.push(chunk.length,...chunk)}
-    bytes.push(0);
-  }
-  bytes.push(0x3B);
-  const blob=new Blob([new Uint8Array(bytes)],{type:'image/gif'});
-  if(blob.size>8000000)throw new Error('The GIF is still over 8 MB after cropping. Use a smaller one.');
-  return readDataUrl(blob);
-}
-function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
-// Converter panel ke ANDAR embed hai (neeche text block me) - alag file load/cache ka jhanjhat khatm.
-let vorbisPromise=null;
-async function loadVorbis(){
-  if(window.FriendChatVorbis)return;
-  if(vorbisPromise)return vorbisPromise;
-  vorbisPromise=loadVorbisOnce().catch(e=>{vorbisPromise=null;throw e});
-  return vorbisPromise;
-}
-async function loadVorbisOnce(){
-  const el=document.getElementById('vorbisEncoderSrc');
-  if(!el||!el.textContent)throw new Error('Converter missing. Refresh and choose the file again.');
-  const src=el.textContent;
-  // Encoder ko IIFE me lapeto: panel me top-level 'let key' hai aur encoder me
-  // 'var key' — bina lapete SyntaxError aata tha aur converter kabhi chalta hi nahi tha.
-  const wrapped='(function(){\n'+src+'\n})();';
-  let lastErr=null;
-  const capture=e=>{lastErr=(e&&(e.message||e.error&&e.error.message))||lastErr};
-  window.addEventListener('error',capture);
-  try{
-    // Pehla tareeka: embed code se hi blob script banao (koi internet load nahi).
-    try{
-      await new Promise((res,rej)=>{
-        const url=URL.createObjectURL(new Blob([wrapped],{type:'text/javascript'}));
-        const sc=document.createElement('script');sc.src=url;
-        sc.onload=()=>{URL.revokeObjectURL(url);window.FriendChatVorbis?res():rej(new Error(lastErr||'converter not ready'))};
-        sc.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(lastErr||'converter script did not run'))};
-        document.head.append(sc);
-      });
-      return;
-    }catch(e1){
-      // Dusra tareeka: wahi code inline script se chalao.
-      const sc=document.createElement('script');sc.textContent=wrapped;document.head.append(sc);sc.remove();
-      if(window.FriendChatVorbis)return;
-      throw new Error('Converter failed to load ('+(lastErr||e1.message)+'). Refresh and choose the file again.');
-    }
-  }finally{window.removeEventListener('error',capture)}
-  if(!window.FriendChatVorbis)throw new Error('Converter did not start. Refresh and choose the file again.');
-}
-async function songToOgg(file){
-  const isOgg=/\.ogg$/i.test(file.name)||file.type==='audio/ogg';
-  if(isOgg){
-    if(file.size>6000000)throw new Error('Song is over 6 MB. Use a smaller OGG.');
-    return readDataUrl(file);
-  }
-  if(file.size>120000000)throw new Error('File is over 120 MB.');
-  setStatus('Extracting audio…','ok');$('songInfo').textContent='Extracting audio…';
-  let audio;
-  const raw=await file.arrayBuffer();
-  try{
-    const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
-    audio=await ctx.decodeAudioData(raw.slice(0));
-  }catch(e1){
-    try{
-      const AC=window.AudioContext||window.webkitAudioContext;
-      const ctx2=new AC();
-      audio=await ctx2.decodeAudioData(raw.slice(0));
-      ctx2.close();
-    }catch(e2){
-      throw new Error(file.name+': no audio found. Try MP3, WAV, M4A, MP4 or WebM.');
-    }
-  }
-  if(audio.duration>900)throw new Error('Song is longer than 15 minutes.');
-  await loadVorbis();
-  // Pehle achhi quality; 6 MB se bada bane to quality ghata kar dobara
-  for(const q of [0.4,0.1,-0.1]){
-    setStatus('Converting to OGG… 0%','ok');$('songInfo').textContent='Converting to OGG… 0%';
-    const blob=await window.FriendChatVorbis.encode(audio,q,p=>{
-      setStatus('Converting to OGG… '+Math.round(p*100)+'%','ok');
-      $('songInfo').textContent='Converting to OGG… '+Math.round(p*100)+'%';
-    });
-    if(blob.size<=6000000){
-      setStatus('Converted ('+Math.round(blob.size/1024)+' KB OGG). Listen, then publish.','ok');
-      return readDataUrl(blob);
-    }
-  }
-  throw new Error('Still over 6 MB after converting. Use a shorter song.');
-}
-async function prepareOne(kind,file){
-  let url;
-  if(kind==='songs'){
-    if(!/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|mp4|webm|mov|m4v|3gp)$/i.test(file.name)&&!/^(audio|video)\//.test(file.type||''))
-      throw new Error(file.name+' is not a song or video file.');
-    url=await songToOgg(file);
-  }else url=await imageData(file,kind);
-  if(url.length>11000000)throw new Error(file.name+' is too large (8 MB limit).');
-  return {url,file,name:baseName(file.name)||'Untitled'};
-}
-const publishBtn={gifs:'publishGif',songs:'publishSong',emojis:'publishEmoji'};
-const publishLabel={gifs:'Publish GIFs',songs:'Publish songs',emojis:'Publish emojis'};
-const infoId={gifs:'gifInfo',songs:'songInfo',emojis:'emojiInfo'};
-async function prepare(kind,filesInput){
-  // Song ek hi file hoti hai, GIF/emoji kai — dono ko list bana lo.
-  // Pehle song ki ek File ko list samajh kar code atak jata tha, isliye publish button band rehta tha.
-  const files=filesInput instanceof File?[filesInput]:[...(filesInput||[])];
-  if(!files.length)return;
-  if(kind!=='songs')lastFiles[kind]=files;
-  const btn=$(publishBtn[kind]);
-  btn.disabled=true;btn.textContent=kind==='songs'?'Converting…':'Preparing…';
-  $(infoId[kind]).textContent=kind==='songs'?'Converting…':'Preparing files…';
-  try{
-    setStatus(files.length+' file(s) being prepared…','ok');
-    const items=[],failed=[];
-    for(let i=0;i<files.length;i++){
-      const file=files[i];
-      if(kind==='songs')$(infoId[kind]).textContent='Converting '+(i+1)+'/'+files.length+': '+file.name;
-      try{items.push(await prepareOne(kind,file))}
-      catch(e){failed.push(e.message)}
-    }
-    if(!items.length)throw new Error(failed.join(' ')||'No file could be prepared.');
-    if(kind==='songs'){
-      prepared.songs=items;
-      if(items.length===1&&!$('songName').value.trim())$('songName').value=items[0].name;
-      $('songPreview').src=items[0].url;$('songPreview').classList.remove('hidden');
-      $('songInfo').textContent=items.length+' song(s) converted: '+items.map(i=>i.name).join(', ')
-        +(failed.length?' | Failed: '+failed.join(' '):'')+'. Ready to publish.';
-    }else{
-      prepared[kind]=items;
-      const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
-      pre.src=items[0].url;$(cropIds[kind][0]).classList.remove('hidden');
-      info.textContent=items.length+' file(s) ready: '+items.map(i=>i.name).join(', ');
-    }
-    btn.textContent=publishLabel[kind];btn.disabled=false;
-    setStatus(items.length+' file(s) ready. Check the preview, then publish.','ok');
-  }catch(e){
-    prepared[kind]=[];
-    btn.textContent=publishLabel[kind];btn.disabled=true;
-    $(infoId[kind]).textContent='Failed: '+e.message+' Choose the file again.';
-    setStatus(e.message,'err');
-  }
-}
-$('gifFile').addEventListener('change',e=>prepare('gifs',e.target.files));
-$('songFile').addEventListener('change',e=>prepare('songs',e.target.files));
-$('emojiFile').addEventListener('change',e=>prepare('emojis',e.target.files));
-async function publish(kind,nameId,symbol=''){
-  const btn=$(publishBtn[kind]);
-  if(btn.disabled)return;
-  btn.disabled=true;btn.textContent='Publishing…';
-  try{
-    if(kind==='songs'){
-      const items=prepared.songs;if(!items.length)throw new Error('Choose a file and wait for conversion first.');
-      const typed=$(nameId).value.trim();
-      await saveAdmin(n=>{
-        n.content.songs=n.content.songs||{};
-        items.forEach((p,i)=>{
-          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
-          const name=(items.length===1&&typed)?typed:p.name;
-          n.content.songs[id]={name,url:p.url,symbol,addedAt:Date.now()};
-        });
-      },items.length+' song(s) published.');
-      prepared.songs=[];$(nameId).value='';
-      $('songInfo').textContent=items.length+' song(s) published.';
-    }else{
-      const items=prepared[kind];if(!items.length)throw new Error('Choose a file first.');
-      const typed=$(nameId).value.trim();
-      await saveAdmin(n=>{
-        n.content[kind]=n.content[kind]||{};
-        items.forEach((p,i)=>{
-          const id='i'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,8);
-          const name=(items.length===1&&typed)?typed:p.name;
-          n.content[kind][id]={name,url:p.url,symbol,addedAt:Date.now()};
-        });
-      },items.length+' file(s) published.');
-      prepared[kind]=[];$(nameId).value='';
-    }
-    btn.textContent=publishLabel[kind];btn.disabled=true;
-  }catch(e){
-    btn.textContent=publishLabel[kind];
-    btn.disabled=!prepared[kind].length;
-    $(infoId[kind]).textContent='Publish failed: '+e.message;
-    setStatus(e.message,'err');
-  }
-}
-$('publishGif').onclick=()=>publish('gifs','gifName');
-$('publishSong').onclick=()=>publish('songs','songName');
-$('publishEmoji').onclick=()=>publish('emojis','emojiName',$('emojiSymbol').value.trim());
-
-
-function themeFromInputs(){
-  return {name:$('themeName').value.trim()||'Custom Theme',header:$('thHeader').value,bg:$('thBg').value,
-    mine:$('thMine').value,other:$('thOther').value,otherText:$('thText').value,accent:$('thAccent').value};
-}
-function themePreview(){
-  const t=themeFromInputs();
-  $('tpHeader').style.background=t.header;$('tpBody').style.background=t.bg;
-  $('tpOther').style.background=t.other;$('tpOther').style.color=t.otherText;
-  $('tpMine').style.background=t.mine;
-}
-function fillTheme(t){
-  if(!t)return;
-  $('themeName').value=t.name||'';$('thHeader').value=t.header||'#d62852';$('thBg').value=t.bg||'#fff8ee';
-  $('thMine').value=t.mine||'#d62852';$('thOther').value=t.other||'#ffe4eb';
-  $('thText').value=t.otherText||'#431822';$('thAccent').value=t.accent||'#d62852';themePreview();
-}
-function renderThemes(){
-  const ct=(state.config||{}).customTheme;
-  $('themeState').textContent=ct&&ct.enabled?('Custom theme is on: '+(ct.name||'Custom Theme')+''):'Custom theme is off. Everyone uses their own theme.';
-  $('themeState').className='status '+(ct&&ct.enabled?'ok':'');
-  if(!themeDirty&&ct)fillTheme(ct);
-  const box=$('themeList');box.textContent='';
-  const items=itemArray(state.content.themes);
-  if(!items.length){box.textContent='No saved themes yet.';return}
-  items.forEach(it=>{
-    const d=document.createElement('div');d.className='item';
-    const g=document.createElement('div');g.className='grow';
-    [it.header,it.bg,it.mine,it.other,it.accent].forEach(c=>{const sp=document.createElement('span');sp.className='sw';sp.style.background=c||'#fff';g.append(sp)});
-    g.append(document.createTextNode(' '+(it.name||'Custom Theme')));
-    const lagao=document.createElement('button');lagao.textContent='Apply';
-    lagao.onclick=async()=>{try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...it,enabled:true,addedAt:Date.now()}},(it.name||'Theme')+' applied to everyone.')}catch(e){setStatus(e.message,'err')}};
-    const hatao=document.createElement('button');hatao.className='secondary';hatao.textContent='Remove';
-    hatao.onclick=async()=>{if(!confirm((it.name||'Theme')+' remove from the list?'))return;try{await saveAdmin(n=>{if(n.content.themes)delete n.content.themes[it.id]},'Theme removed.')}catch(e){setStatus(e.message,'err')}};
-    d.append(g,lagao,hatao);box.append(d);
-  });
-}
-['themeName','thHeader','thBg','thMine','thOther','thText','thAccent'].forEach(id=>{
-  $(id).addEventListener('input',()=>{themeDirty=true;themePreview()});
-});
-$('applyTheme').onclick=async()=>{
-  const t=themeFromInputs();
-  try{themeDirty=false;await saveAdmin(n=>{n.config.customTheme={...t,enabled:true,addedAt:Date.now()}},t.name+' applied to everyone.')}
-  catch(e){setStatus(e.message,'err')}
-};
-$('stopTheme').onclick=async()=>{
-  try{themeDirty=false;await saveAdmin(n=>{const old=n.config.customTheme||themeFromInputs();n.config.customTheme={...old,enabled:false}},'Custom theme turned off.')}
-  catch(e){setStatus(e.message,'err')}
-};
-$('addTheme').onclick=async()=>{
-  const t=themeFromInputs();
-  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  try{themeDirty=false;await saveAdmin(n=>{n.content.themes=n.content.themes||{};n.content.themes[id]={...t,addedAt:Date.now()}},t.name+' added to the theme list.')}
-  catch(e){setStatus(e.message,'err')}
-};
-themePreview();
-
-// ---- Dashboard, tabs, wave style ----
-let busy=false;
-async function lightRefresh(){
-  if(busy||document.hidden||!key)return;busy=true;
-  try{
-    const [config,presence]=await Promise.all([req('/admin/config'),req('/presence')]);
-    if(!key)return;
-    state.presence=presence||{};
-    if(JSON.stringify(config||{})!==JSON.stringify(state.config)){state.config=config||{};render()}
-    else{renderUsers();renderHome()}
-  }finally{busy=false}
-}
-const waveOf=()=>['smooth','pulse'].includes(state.config.waveStyle)?state.config.waveStyle:'bars';
-function renderHome(){
-  const c=state.config||{};
-  $('sumOnline').textContent=Object.values(state.presence||{}).filter(u=>u&&Date.now()-(u.lastSeen||0)<90000).length;
-  $('sumMod').textContent=c.shutdown?'Shutdown ON':c.maintenance?'Maintenance ON':'Live';
-  $('tileMod').classList.toggle('on',!!(c.shutdown||c.maintenance));
-  $('sumAlert').textContent=c.alert&&c.alert.active?(c.alert.title||'Admin Alert'):'None';
-  $('sumTheme').textContent=c.customTheme&&c.customTheme.enabled?(c.customTheme.name||'Custom'):'Default';
-  document.querySelectorAll('[data-wave]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wave===waveOf()));
-}
-function setView(v){
-  $('panel').dataset.view=v;
-  document.querySelectorAll('nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
-  scrollTo(0,0);
-}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));
-document.querySelectorAll('[data-wave]').forEach(b=>b.onclick=async()=>{
-  try{await saveAdmin(n=>{n.config.waveStyle=b.dataset.wave},'Wave style saved: '+b.textContent)}
-  catch(e){setStatus(e.message,'err')}
-});
-let lastDraw=0;
-function drawWave(t){
-  requestAnimationFrame(drawWave);
-  const cv=$('wave');if(t-lastDraw<33||!cv.offsetParent)return;lastDraw=t;
-  const g=cv.getContext('2d'),style=waveOf(),h=i=>8+28*Math.abs(Math.sin(t/300+i*.45)*Math.sin(t/770+i*.17));
-  g.clearRect(0,0,600,90);g.fillStyle=g.strokeStyle='#ff8fa8';g.lineWidth=4;g.beginPath();
-  for(let i=0;i<30;i++){const x=10+i*20,a=h(i);
-    if(style==='bars')g.fillRect(x-5,45-a,10,a*2);
-    else if(style==='smooth'){const y=45+(i%2?a:-a);i?g.quadraticCurveTo(x-10,y,x,45):g.moveTo(x,45)}
-    else{g.beginPath();g.arc(x,45,2+a/5,0,7);g.fill()}
-  }
-  if(style==='smooth')g.stroke();
-}
-requestAnimationFrame(drawWave);
-setView('home');
-
-if(key){verify(key).then(async()=>{showPanel();await loadAll()}).catch(()=>lockPanel('Enter your password again.'))}
 </script>
 </body>
 </html>
