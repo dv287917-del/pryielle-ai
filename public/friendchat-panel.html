@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app https://pryielle-ai.vercel.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob: https:; connect-src https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
 <title>FriendChat Admin Panel</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7ed;color:#431407}
@@ -32,17 +32,9 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 .tprev .th{color:#fff;font-weight:800;padding:12px 14px}
 .tprev .tb{padding:14px}.tprev .bub{max-width:75%;padding:9px 12px;border-radius:14px;margin:8px 0;line-height:1.4}
 .tprev .mine{margin-left:auto;color:#fff}.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:4px;border:1px solid #0002}
-.phone{max-width:300px;margin:14px auto;background:#111;border-radius:28px;padding:10px;box-shadow:0 12px 30px #0004}
-.phone .scr{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:9/16}
-.phone img{width:100%;height:100%;object-fit:cover;display:block}
-.phone .ov{position:absolute;left:0;right:0;bottom:0;padding:36px 12px 12px;color:#fff;background:linear-gradient(transparent,#000c);font-size:14px;line-height:1.4}
-.phone .ov b{display:block;font-size:15px}
-.phone .cat{position:absolute;top:10px;left:10px;background:#e11d48;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.phone .cnt{position:absolute;top:10px;right:10px;background:#000a;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{padding:8px 13px;min-height:40px;border-radius:999px;background:#fff1f2;color:#881337;border:1.5px solid #fda4af}.chips button.on{background:#e11d48;color:#fff}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:12px 0}
-.thumbs button{padding:0;min-height:0;border-radius:12px;overflow:hidden;background:#000;border:3px solid transparent}
-.thumbs button.on{border-color:#e11d48}.thumbs img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+.cropwrap{position:relative;display:inline-block;max-width:320px;margin:12px 0;touch-action:none;cursor:crosshair}
+.cropwrap img{max-width:100%;max-height:320px;border-radius:16px;display:block;margin:0}
+.cropbox{position:absolute;border:2px dashed #e11d48;background:#e11d4826;display:none;pointer-events:none}
 @media(max-width:520px){h1{font-size:25px}.card{padding:16px}button{width:100%}.item button{width:auto}}
 </style>
 </head>
@@ -55,7 +47,7 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 <main>
   <section id="lock" class="card lockwrap">
     <h2>Password dalo</h2>
-    <p class="small muted">Panel v10 — Reels category select (sirf wahi category), saaf reels filter, preview.</p>
+    <p class="small muted">Panel v11 — YouTube/Reels section pura hata diya. GIF/photo crop (khinch kar) aur background hatao toggle (default band, sirf kinare wala background hatega).</p>
     <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
     <label for="password">Secret key / Password</label>
     <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
@@ -134,12 +126,16 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 
     <section class="card">
       <h2>GIF direct upload</h2>
-      <p>Ek saath bahut saari GIF/photo select kar sakti ho. Sabke naam file se apne aap ban jayenge, ek hi baar me sab publish ho jayengi. GIF jaisi upload karogi waisi hi original quality me jayegi — koi compress/chhota nahi hoga. Har file 8 MB tak chalegi.</p>
+      <p>Ek saath bahut saari GIF/photo select kar sakti ho. Sabke naam file se apne aap ban jayenge, ek hi baar me sab publish ho jayengi. Crop/background na lagao to GIF jaisi upload karogi waisi hi original quality me jayegi — koi compress/chhota nahi hoga. Har file 8 MB tak chalegi.</p>
       <label for="gifName">GIF naam</label>
       <input id="gifName" placeholder="Jaise: Hasna">
       <label for="gifFile">GIF / photo file</label>
       <input id="gifFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
-      <img id="gifPreview" class="preview hidden" alt="GIF preview">
+      <label class="switch"><input type="checkbox" id="gifBg"> Background hatao <span class="small muted">(default band — ON karne par sirf kinare se juda background hatega, andar ke safed hisse jaise aankhein safe rahenge)</span></label>
+      <div class="cropwrap hidden" id="gifCropWrap"><img id="gifPreview" alt="GIF preview"><div class="cropbox" id="gifCropBox"></div></div>
+      <p class="small muted">Preview par ungli/mouse khinch kar crop chuno, phir <b>Crop lagao</b> dabao. Crop na chuno aur background band rakho to file original quality me jayegi. Crop/background lagane par lamba side 384px rahega, aspect ratio wahi; GIF ke saare frame aur delay bachenge. Ek saath kai file hon to crop sab par wahi hisaab se lagega.</p>
+      <div class="row"><button id="gifCropApply" class="secondary" type="button">Crop lagao</button><button id="gifCropClear" class="secondary" type="button">Crop hatao</button></div>
+
       <div id="gifInfo" class="small muted"></div>
       <button id="publishGif" disabled style="width:100%;margin-top:14px">Sabke liye GIF publish karo</button>
       <h3>Mod me lagi GIF</h3><div id="gifList"></div>
@@ -167,52 +163,14 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
       <input id="emojiSymbol" placeholder="Jaise: ❤️ ya :dil:">
       <label for="emojiFile">Emoji image / GIF file</label>
       <input id="emojiFile" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
-      <img id="emojiPreview" class="preview hidden" alt="Emoji preview">
+      <label class="switch"><input type="checkbox" id="emojiBg"> Background hatao <span class="small muted">(default band — ON karne par sirf kinare se juda background hatega, andar ke safed hisse jaise aankhein safe rahenge)</span></label>
+      <div class="cropwrap hidden" id="emojiCropWrap"><img id="emojiPreview" alt="Emoji preview"><div class="cropbox" id="emojiCropBox"></div></div>
+      <p class="small muted">Preview par ungli/mouse khinch kar crop chuno, phir <b>Crop lagao</b> dabao. Crop na chuno aur background band rakho to file original quality me jayegi. Crop/background lagane par lamba side 384px rahega, aspect ratio wahi; GIF ke saare frame aur delay bachenge. Ek saath kai file hon to crop sab par wahi hisaab se lagega.</p>
+      <div class="row"><button id="emojiCropApply" class="secondary" type="button">Crop lagao</button><button id="emojiCropClear" class="secondary" type="button">Crop hatao</button></div>
+
       <div id="emojiInfo" class="small muted"></div>
       <button id="publishEmoji" disabled style="width:100%;margin-top:14px">Sabke liye emoji publish karo</button>
       <h3>Mod me lage emoji</h3><div id="emojiList"></div>
-    </section>
-
-    <section class="card">
-      <h2>Reels <span class="pill">NEW</span></h2>
-      <p>Mod me <b>Reels</b> button se reels chalengi — scroll button / 2 finger scroll, upar <b>X</b> se bahar, <b>Comments</b> dekhna aur likhna, aur dost ke saath <b>feed connect</b> (ek scroll kare to dusre ki bhi wahi reel). Sirf current reel load hoti hai, isliye lag nahi hoga.</p>
-      <p><b>API yahan dalo:</b> API ka https link dalo jo JSON de — ya to seedhi list <code>[{...}]</code> ya <code>{"reels":[...]}</code>. Har reel me: <code>title, caption, category, media</code> (https GIF/photo link), <code>audio</code> (https OGG link, optional), <code>comments</code> (optional list). MP4 video mod nahi chala sakta — reel GIF/photo + OGG audio se chalti hai, quality original link wali rahegi.</p>
-      <p class="small muted">Category ke naam jaise: baddie, aesthetic, funny, dark, facts, Switzerland, natural, dark weather. Dhyan do: API link mod tak jata hai, isliye secret key wali API ka link yahan mat dalo.</p>
-      <h3>Reels Preview — mod me aisi chalegi</h3>
-      <p class="small muted">Neeche wahi reels dikh rahi hain jo mod me chal rahi hain. Category chuno, aage-peeche karo, thumbnail dabao, ya <b>Watch</b> se asal Short kholo.</p>
-      <div id="reelPreviewStatus" class="status">Preview load ho raha hai…</div>
-      <div id="reelCats" class="chips"></div>
-      <div class="phone"><div class="scr">
-        <img id="rpImg" alt="Reel preview">
-        <span class="cat" id="rpCat"></span><span class="cnt" id="rpCnt"></span>
-        <div class="ov"><b id="rpTitle"></b><span id="rpCaption"></span></div>
-      </div></div>
-      <div class="row">
-        <button id="rpPrev" class="secondary">◀ Peeche</button>
-        <button id="rpWatch">Watch ▶</button>
-        <button id="rpNext" class="secondary">Aage ▶</button>
-      </div>
-      <div id="rpComments" class="small muted" style="margin-top:10px"></div>
-      <div id="rpThumbs" class="thumbs"></div>
-      <button id="rpRefresh" class="dark" style="width:100%">Preview refresh karo</button>
-      <label for="reelsApi">Reels API URL (https)</label>
-      <input id="reelsApi" inputmode="url" placeholder="https://.../reels.json">
-      <label for="reelsCats">Categories (comma se alag)</label>
-      <input id="reelsCats" placeholder="baddie, aesthetic, funny, dark, facts, Switzerland, natural, dark weather">
-      <button id="saveReelsApi" style="width:100%;margin-top:14px">Reels API save karo</button>
-      <h3>Ya seedhi reel add karo</h3>
-      <label for="reelTitle">Reel title</label>
-      <input id="reelTitle" placeholder="Jaise: Switzerland snow">
-      <label for="reelCaption">Caption</label>
-      <input id="reelCaption" placeholder="Chhota sa caption">
-      <label for="reelCategory">Category</label>
-      <input id="reelCategory" placeholder="Jaise: Switzerland">
-      <label for="reelMedia">GIF / photo link (https)</label>
-      <input id="reelMedia" inputmode="url" placeholder="https://.../reel.gif">
-      <label for="reelAudio">Audio OGG link (optional, https)</label>
-      <input id="reelAudio" inputmode="url" placeholder="https://.../sound.ogg">
-      <button id="publishReel" style="width:100%;margin-top:14px">Reel publish karo</button>
-      <h3>Panel wali reels</h3><div id="reelList"></div>
     </section>
 
     <section class="card">
@@ -32738,7 +32696,6 @@ let key=(sessionStorage.getItem('friendchatAdminKey')||'').replace(/[\s`'"\u200b
 let state={config:{},content:{},presence:{}};
 let prepared={gifs:[],songs:[],emojis:[]};
 let failures=0,lastUse=Date.now(),refreshTimer=null,themeDirty=false;
-let rp={items:[],view:[],idx:0,cat:'sab',loadedUrl:null};
 
 function escUrl(u){return typeof u==='string'&&(u.startsWith('https://')||u.startsWith('data:image/')||u.startsWith('data:audio/'))?u:''}
 function setStatus(msg,type=''){const e=$('status');e.textContent=msg;e.className='status '+type}
@@ -32763,6 +32720,8 @@ async function saveAdmin(mutator,success){
   const [config,content]=await Promise.all([req('/admin/config'),req('/admin/content')]);
   const next={config:config||{},content:content||{}};
   mutator(next);
+  // YouTube/Reels pura hata diya: purana data bhi saaf kar do
+  delete next.config.reelsApi;delete next.config.reelsCats;delete next.content.reels;
   await req('/admin','PUT',{_k:key,config:next.config,content:next.content});
   state.config=next.config;state.content=next.content;render();setStatus(success,'ok');
 }
@@ -32799,50 +32758,6 @@ function renderList(kind,el){
   });
 }
 
-function rpRender(){
-  const cats=['sab',...new Set(rp.items.map(r=>r.category).filter(Boolean))];
-  const cb=$('reelCats');cb.textContent='';
-  cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.className=c===rp.cat?'on':'';
-    b.onclick=()=>{rp.cat=c;rp.idx=0;rpRender()};cb.append(b)});
-  rp.view=rp.cat==='sab'?rp.items:rp.items.filter(r=>String(r.category||'').replace(/\s+/g,' ').trim().toLowerCase()===String(rp.cat).replace(/\s+/g,' ').trim().toLowerCase());
-  if(rp.idx>=rp.view.length)rp.idx=0;
-  const r=rp.view[rp.idx];
-  const th=$('rpThumbs');th.textContent='';
-  rp.view.forEach((it,i)=>{const b=document.createElement('button');b.className=i===rp.idx?'on':'';
-    const im=document.createElement('img');im.src=escUrl(it.media);im.alt='';im.loading='lazy';b.append(im);
-    b.onclick=()=>{rp.idx=i;rpRender()};th.append(b)});
-  if(!r){$('reelPreviewStatus').textContent='Is category me reel nahi hai.';return}
-  $('rpImg').src=escUrl(r.media);
-  $('rpCat').textContent=r.category||'reel';
-  $('rpCnt').textContent=(rp.idx+1)+' / '+rp.view.length;
-  $('rpTitle').textContent=r.title||r.name||'Reel';
-  $('rpCaption').textContent=r.caption||'';
-  const cm=Array.isArray(r.comments)?r.comments:[];
-  $('rpComments').textContent=cm.length?('Comments: '+cm.join('  •  ')):'';
-  $('rpWatch').disabled=!escUrl(r.link);
-  $('reelPreviewStatus').textContent='Kul '+rp.items.length+' reels chal rahi hain'+(rp.cat==='sab'?'':(' — '+rp.cat+' me '+rp.view.length));
-  $('reelPreviewStatus').className='status ok';
-}
-async function loadReelPreview(force){
-  const url=(state.config&&state.config.reelsApi)||$('reelsApi').value.trim();
-  if(!url){$('reelPreviewStatus').textContent='Reels API save nahi hai — neeche API link dal kar save karo.';return}
-  if(!force&&rp.loadedUrl===url&&rp.items.length)return;
-  $('reelPreviewStatus').textContent='Preview load ho raha hai…';
-  try{
-    const res=await fetch(url,{cache:'no-store'});
-    if(!res.ok)throw new Error('API error '+res.status);
-    const data=await res.json();
-    const list=Array.isArray(data)?data:(data.reels||[]);
-    rp.items=list.filter(r=>r&&escUrl(r.media)&&!/\b(nude|naked|sexy|bikini|porn|xxx|cleavage|lingerie|topless|erotic|adult|hot ?girl|underwear|bra|panty|strip|seductive|go down deh)\b/i.test((r.title||'')+' '+(r.caption||'')+' '+(r.category||'')));
-    rp.loadedUrl=url;rp.idx=0;
-    if(!rp.items.length)throw new Error('API me reel nahi mili.');
-    rpRender();
-  }catch(e){$('reelPreviewStatus').textContent='Preview load nahi hua: '+e.message;$('reelPreviewStatus').className='status err'}
-}
-$('rpPrev').onclick=()=>{if(rp.view.length){rp.idx=(rp.idx-1+rp.view.length)%rp.view.length;rpRender()}};
-$('rpNext').onclick=()=>{if(rp.view.length){rp.idx=(rp.idx+1)%rp.view.length;rpRender()}};
-$('rpWatch').onclick=()=>{const r=rp.view[rp.idx];if(r&&escUrl(r.link))window.open(r.link,'_blank','noopener')};
-$('rpRefresh').onclick=()=>loadReelPreview(true);
 function render(){
   renderUsers();
   const c=state.config||{};
@@ -32851,10 +32766,7 @@ function render(){
   $('latestVersion').value=c.latestVersion||'';$('minVersion').value=c.minVersion||'';
   $('updateUrl').value=c.updateUrl||'';$('updateMessage').value=c.updateMessage||'';
   if(c.alert){$('alertTitle').value=c.alert.title||'';$('alertMessage').value=c.alert.message||''}
-  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderList('reels','reelList');renderThemes();
-  if(document.activeElement!==$('reelsApi'))$('reelsApi').value=c.reelsApi||'';
-  if(document.activeElement!==$('reelsCats'))$('reelsCats').value=c.reelsCats||'';
-  loadReelPreview(false);
+  renderList('gifs','gifList');renderList('songs','songList');renderList('emojis','emojiList');renderThemes();
 }
 function showPanel(){
   $('lock').classList.add('hidden');$('panel').classList.remove('hidden');lastUse=Date.now();
@@ -32907,22 +32819,6 @@ $('saveControl').onclick=async()=>{
 };
 $('sendAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:true,id:String(Date.now()),title:$('alertTitle').value.trim()||'Admin Alert',message:$('alertMessage').value.trim()}},'Alert bhej diya.')}catch(e){setStatus(e.message,'err')}};
 $('stopAlert').onclick=async()=>{try{await saveAdmin(n=>{n.config.alert={active:false,id:String(Date.now()),title:'',message:''}},'Alert band kar diya.')}catch(e){setStatus(e.message,'err')}};
-$('saveReelsApi').onclick=async()=>{
-  const url=$('reelsApi').value.trim();
-  if(url&&!url.startsWith('https://'))return setStatus('Reels API link https:// se shuru hona chahiye.','err');
-  try{await saveAdmin(n=>{n.config.reelsApi=url;n.config.reelsCats=$('reelsCats').value.trim()},'Reels API save ho gayi. Mod me Reels button dabao.')}
-  catch(e){setStatus(e.message,'err')}
-};
-$('publishReel').onclick=async()=>{
-  const media=$('reelMedia').value.trim(),audio=$('reelAudio').value.trim();
-  if(!media.startsWith('https://'))return setStatus('Reel ka GIF/photo link https:// se shuru hona chahiye.','err');
-  if(audio&&!audio.startsWith('https://'))return setStatus('Audio link https:// se shuru hona chahiye.','err');
-  const item={name:$('reelTitle').value.trim()||'Reel',title:$('reelTitle').value.trim()||'Reel',
-    caption:$('reelCaption').value.trim(),category:$('reelCategory').value.trim(),
-    media:media,audio:audio,addedAt:Date.now()};
-  try{await saveAdmin(n=>{n.content.reels=n.content.reels||{};n.content.reels['r'+Date.now()]=item},'Reel publish ho gayi. Mod me Reels button dabao.')}
-  catch(e){setStatus(e.message,'err')}
-};
 $('saveUpdate').onclick=async()=>{
   const url=$('updateUrl').value.trim();if(url&&!url.startsWith('https://'))return setStatus('Update link https:// se shuru hona chahiye.','err');
   if($('minVersion').value.trim()&&!confirm('Force update ON hoga. Purane version wale mod use nahi kar payenge. Pakka?'))return;
@@ -32931,17 +32827,164 @@ $('saveUpdate').onclick=async()=>{
 };
 
 function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File padh nahi paya.'));r.readAsDataURL(file)})}
-async function imageData(file,maxSide){
-  // Original quality: file jaisi hai waisi hi bhejo, koi resize/compress nahi.
+async function imageData(file,kind){
   if(file.size>8000000)throw new Error('File 8 MB se badi hai. 8 MB tak ki original GIF/photo dalo.');
-  if(file.type==='image/webp'){
-    // Mod WebP nahi padh sakta, isliye sirf WebP ko usi size me PNG banate hain (chhota nahi karte).
-    const bmp=await createImageBitmap(file);
-    const canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
-    canvas.getContext('2d').drawImage(bmp,0,0);
-    return canvas.toDataURL('image/png');
+  const crop=kind?cropState[kind]:null;
+  const bg=kind?$(cropIds[kind][5]).checked:false;
+  if(!crop&&!bg&&file.type!=='image/webp'){
+    // Original quality: file jaisi hai waisi hi bhejo, koi resize/compress nahi.
+    return readDataUrl(file);
   }
-  return readDataUrl(file);
+  if(file.type==='image/gif')return processGif(file,crop,bg);
+  // Photo/WebP: crop + (toggle ON ho to) kinare wala background, PNG me.
+  // WebP mod nahi padh sakta, isliye woh hamesha PNG banta hai.
+  const bmp=await createImageBitmap(file);
+  const canvas=drawProcessed(bmp,bmp.width,bmp.height,crop,bg);
+  if(bmp.close)bmp.close();
+  return canvas.toDataURL('image/png');
+}
+// ---- Crop + background hatao (prompt wala kaam) ----
+// Background toggle default OFF hai. ON karne par sirf kinare se juda background
+// flood-fill se hatega — andar ke safed hisse (jaise aankhein) nahi mitenge,
+// kyunki woh kinare se jude hi nahi hote.
+const cropState={gifs:null,emojis:null};
+const lastFiles={gifs:[],emojis:[]};
+const cropIds={gifs:['gifCropWrap','gifPreview','gifCropBox','gifCropClear','gifCropApply','gifBg'],
+               emojis:['emojiCropWrap','emojiPreview','emojiCropBox','emojiCropClear','emojiCropApply','emojiBg']};
+function setupCrop(kind){
+  const [wrapId,imgId,boxId,clearId,applyId,bgId]=cropIds[kind];
+  const wrap=$(wrapId),box=$(boxId);let start=null;
+  const pos=e=>{const r=wrap.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+            y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
+  const draw=c=>{box.style.display='block';box.style.left=(c.x*100)+'%';box.style.top=(c.y*100)+'%';
+    box.style.width=(c.w*100)+'%';box.style.height=(c.h*100)+'%'};
+  wrap.addEventListener('pointerdown',e=>{start=pos(e);wrap.setPointerCapture(e.pointerId);e.preventDefault()});
+  wrap.addEventListener('pointermove',e=>{if(!start)return;const p=pos(e);
+    draw({x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
+          w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)})});
+  wrap.addEventListener('pointerup',e=>{if(!start)return;const p=pos(e);
+    const c={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
+             w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};start=null;
+    if(c.w<0.03||c.h<0.03){cropState[kind]=null;box.style.display='none';return}
+    cropState[kind]=c;draw(c);
+    setStatus('Crop chun liya. "Crop lagao" dabao to preview aur file dono crop ho jayenge.','ok')});
+  $(clearId).onclick=()=>{cropState[kind]=null;box.style.display='none';
+    if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
+  $(applyId).onclick=()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])};
+  $(bgId).addEventListener('change',()=>{if(lastFiles[kind].length)prepare(kind,lastFiles[kind])});
+}
+setupCrop('gifs');setupCrop('emojis');
+
+// Kinare se flood-fill: sirf wohi rang hatega jo kinare se juda hai.
+function removeEdgeBackground(ctx,w,h){
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+  let tr=0,tg=0,tb=0;
+  corners.forEach(([x,y])=>{const i=(y*w+x)*4;tr+=d[i];tg+=d[i+1];tb+=d[i+2]});
+  tr/=4;tg/=4;tb/=4;
+  const tol=60*60*3,seen=new Uint8Array(w*h),stack=[];
+  const push=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const p=y*w+x;if(seen[p])return;
+    const i=p*4;if(d[i+3]===0){seen[p]=1;stack.push(p);return}
+    const dr=d[i]-tr,dg=d[i+1]-tg,db=d[i+2]-tb;
+    if(dr*dr+dg*dg+db*db<=tol){seen[p]=1;stack.push(p)}};
+  for(let x=0;x<w;x++){push(x,0);push(x,h-1)}
+  for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
+  while(stack.length){const p=stack.pop(),x=p%w,y=(p/w)|0;d[p*4+3]=0;
+    push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
+  ctx.putImageData(img,0,0);
+}
+// Crop rect (0..1) + lamba side zyada se zyada 384px, aspect ratio wahi.
+function cropRect(sw,sh,crop){
+  let x=0,y=0,w=sw,h=sh;
+  if(crop){x=Math.round(crop.x*sw);y=Math.round(crop.y*sh);
+    w=Math.max(1,Math.round(crop.w*sw));h=Math.max(1,Math.round(crop.h*sh));
+    x=Math.min(x,sw-w);y=Math.min(y,sh-h)}
+  const s=Math.min(1,384/Math.max(w,h));
+  return {x,y,w,h,ow:Math.max(1,Math.round(w*s)),oh:Math.max(1,Math.round(h*s))};
+}
+function drawProcessed(source,sw,sh,crop,bg){
+  const r=cropRect(sw,sh,crop),canvas=document.createElement('canvas');
+  canvas.width=r.ow;canvas.height=r.oh;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,r.x,r.y,r.w,r.h,0,0,r.ow,r.oh);
+  if(bg)removeEdgeBackground(ctx,r.ow,r.oh);
+  return canvas;
+}
+// GIF dobara banana: saare frame aur unka delay bachakar, loop bhi wahi.
+function gifPalette(){
+  const pal=[[0,0,0]];
+  for(let r=0;r<6;r++)for(let g=0;g<7;g++)for(let b=0;b<6;b++)
+    pal.push([Math.round(r*255/5),Math.round(g*255/6),Math.round(b*255/5)]);
+  while(pal.length<256)pal.push([0,0,0]);
+  return pal;
+}
+function gifIndex(r,g,b){
+  const ri=Math.round(r/255*5),gi=Math.round(g/255*6),bi=Math.round(b/255*5);
+  return 1+ri*42+gi*6+bi;
+}
+function gifLzw(indices,minCode){
+  const out=[];let cur=0,bits=0;
+  const emit=(code,size)=>{cur|=code<<bits;bits+=size;
+    while(bits>=8){out.push(cur&255);cur>>=8;bits-=8}};
+  const clear=1<<minCode,eoi=clear+1;
+  let dict,next,codeSize;
+  const reset=()=>{dict=new Map();next=eoi+1;codeSize=minCode+1};
+  reset();emit(clear,codeSize);
+  let prefix=[indices[0]];
+  for(let i=1;i<indices.length;i++){
+    const k=indices[i],joined=prefix.concat(k),key=joined.join(',');
+    if(dict.has(key)){prefix=joined;continue}
+    emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
+    if(next<4096){dict.set(key,next++);
+      if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++}
+    else{emit(clear,codeSize);reset()}
+    prefix=[k];
+  }
+  emit(prefix.length===1?prefix[0]:dict.get(prefix.join(',')),codeSize);
+  emit(eoi,codeSize);
+  if(bits>0)out.push(cur&255);
+  return out;
+}
+async function processGif(file,crop,bg){
+  if(!window.ImageDecoder)throw new Error('Is browser me GIF crop nahi hoga. Crop hata kar original GIF dalo, ya photo dalo.');
+  const dec=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});
+  await dec.tracks.ready;
+  const count=dec.tracks.selectedTrack.frameCount;
+  const frames=[];
+  for(let i=0;i<count;i++){
+    const {image}=await dec.decode({frameIndex:i});
+    const canvas=drawProcessed(image,image.displayWidth,image.displayHeight,crop,bg);
+    frames.push({canvas,delay:Math.max(2,Math.round((image.duration||100000)/10000))});
+    image.close();
+  }
+  dec.close();
+  if(!frames.length)throw new Error('GIF me frame nahi mila.');
+  const w=frames[0].canvas.width,h=frames[0].canvas.height,pal=gifPalette();
+  const bytes=[];
+  const pushStr=s=>{for(const ch of s)bytes.push(ch.charCodeAt(0))};
+  const push16=v=>{bytes.push(v&255,(v>>8)&255)};
+  pushStr('GIF89a');push16(w);push16(h);bytes.push(0xF7,0,0);
+  pal.forEach(c=>bytes.push(c[0],c[1],c[2]));
+  bytes.push(0x21,0xFF,11);pushStr('NETSCAPE2.0');bytes.push(3,1,0,0,0);
+  for(const f of frames){
+    const d=f.canvas.getContext('2d').getImageData(0,0,w,h).data;
+    const idx=new Uint8Array(w*h);
+    for(let p=0;p<w*h;p++){const i=p*4;
+      idx[p]=d[i+3]<128?0:gifIndex(d[i],d[i+1],d[i+2])}
+    bytes.push(0x21,0xF9,4,0x09);push16(f.delay);bytes.push(0,0);
+    bytes.push(0x2C);push16(0);push16(0);push16(w);push16(h);bytes.push(0);
+    bytes.push(8);
+    const lzw=gifLzw(idx,8);
+    for(let i=0;i<lzw.length;i+=255){
+      const chunk=lzw.slice(i,i+255);bytes.push(chunk.length,...chunk)}
+    bytes.push(0);
+  }
+  bytes.push(0x3B);
+  const blob=new Blob([new Uint8Array(bytes)],{type:'image/gif'});
+  if(blob.size>8000000)throw new Error('Crop ke baad bhi GIF 8 MB se badi hai. Chhoti GIF dalo.');
+  return readDataUrl(blob);
 }
 function baseName(name){return name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim()}
 // Converter panel ke ANDAR embed hai (neeche text block me) - alag file load/cache ka jhanjhat khatm.
@@ -33027,7 +33070,7 @@ async function prepareOne(kind,file){
     if(!/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|mp4|webm|mov|m4v|3gp)$/i.test(file.name)&&!/^(audio|video)\//.test(file.type||''))
       throw new Error(file.name+' song/video file nahi lagti. MP3, WAV, M4A, OGG ya MP4/WebM video dalo.');
     url=await songToOgg(file);
-  }else url=await imageData(file);
+  }else url=await imageData(file,kind);
   if(url.length>11000000)throw new Error(file.name+' bahut badi hai, 8 MB tak ki dalo.');
   return {url,file,name:baseName(file.name)||'Bina naam'};
 }
@@ -33039,6 +33082,7 @@ async function prepare(kind,filesInput){
   // Pehle song ki ek File ko list samajh kar code atak jata tha, isliye publish button band rehta tha.
   const files=filesInput instanceof File?[filesInput]:[...(filesInput||[])];
   if(!files.length)return;
+  if(kind!=='songs')lastFiles[kind]=files;
   const btn=$(publishBtn[kind]);
   btn.disabled=true;btn.textContent=kind==='songs'?'Convert ho raha hai… rukho':'File ready ho rahi hai… rukho';
   $(infoId[kind]).textContent=kind==='songs'?'Convert ho raha hai… rukho, ho jate hi publish button chal jayega.':'File ready ho rahi hai… rukho.';
@@ -33061,7 +33105,7 @@ async function prepare(kind,filesInput){
     }else{
       prepared[kind]=items;
       const pre=$(kind==='gifs'?'gifPreview':'emojiPreview'),info=$(kind==='gifs'?'gifInfo':'emojiInfo');
-      pre.src=items[0].url;pre.classList.remove('hidden');
+      pre.src=items[0].url;$(cropIds[kind][0]).classList.remove('hidden');
       info.textContent=items.length+' file ready: '+items.map(i=>i.name).join(', ');
     }
     btn.textContent=publishLabel[kind];btn.disabled=false;
