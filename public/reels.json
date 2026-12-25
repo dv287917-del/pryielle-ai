@@ -1,0 +1,356 @@
+{
+  "reels": [
+    {
+      "id": "reel01",
+      "title": "Baddie Look",
+      "caption": "Confidence hi asli style hai",
+      "category": "baddie",
+      "media": "https://images.pexels.com/photos/1852382/pexels-photo-1852382.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel02",
+      "title": "Aesthetic Sunset",
+      "caption": "Shaam ka rang, dil ka sukoon",
+      "category": "aesthetic",
+      "media": "https://images.pexels.com/photos/1486974/pexels-photo-1486974.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel03",
+      "title": "Cat Mood",
+      "caption": "Neend aa rahi hai, disturb mat karo",
+      "category": "funny",
+      "media": "https://images.pexels.com/photos/416160/pexels-photo-416160.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel04",
+      "title": "Dark Forest",
+      "caption": "Andhere me bhi raasta hota hai",
+      "category": "dark",
+      "media": "https://images.pexels.com/photos/1671325/pexels-photo-1671325.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel05",
+      "title": "Galaxy Fact",
+      "caption": "Milky Way me 100-400 billion taare hain",
+      "category": "facts",
+      "media": "https://images.pexels.com/photos/110854/pexels-photo-110854.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel06",
+      "title": "Switzerland Lake",
+      "caption": "Barf, jheel aur pahad — Switzerland vibes",
+      "category": "Switzerland",
+      "media": "https://images.pexels.com/photos/1624503/pexels-photo-1624503.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel07",
+      "title": "Natural Waterfall",
+      "caption": "Nature ka apna music",
+      "category": "natural",
+      "media": "https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel08",
+      "title": "Lightning Night",
+      "caption": "Bijli chamki, raat jag gayi",
+      "category": "dark weather",
+      "media": "https://images.pexels.com/photos/1114690/pexels-photo-1114690.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel09",
+      "title": "Yellow Baddie",
+      "caption": "Style bole bina bolta hai",
+      "category": "baddie",
+      "media": "https://images.pexels.com/photos/2065200/pexels-photo-2065200.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel10",
+      "title": "Dark Roses",
+      "caption": "Gulab bhi, andhera bhi",
+      "category": "aesthetic",
+      "media": "https://images.pexels.com/photos/1122639/pexels-photo-1122639.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel11",
+      "title": "Puppy Pair",
+      "caption": "Double cuteness, double masti",
+      "category": "funny",
+      "media": "https://images.pexels.com/photos/1108099/pexels-photo-1108099.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel12",
+      "title": "Dark City",
+      "caption": "Sheher ki raat, neon ki baat",
+      "category": "dark",
+      "media": "https://images.pexels.com/photos/1738994/pexels-photo-1738994.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel13",
+      "title": "Space Fact",
+      "caption": "Dharti Suraj ke chaaron or lagbhag 1,07,000 km/h se ghoomti hai",
+      "category": "facts",
+      "media": "https://images.pexels.com/photos/1257860/pexels-photo-1257860.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel14",
+      "title": "Swiss Peaks",
+      "caption": "Chand ke neeche barf wale pahad",
+      "category": "Switzerland",
+      "media": "https://images.pexels.com/photos/1287145/pexels-photo-1287145.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel15",
+      "title": "Forest Stream",
+      "caption": "Ped, paani aur shanti",
+      "category": "natural",
+      "media": "https://images.pexels.com/photos/355321/pexels-photo-355321.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel16",
+      "title": "Storm City",
+      "caption": "Toofan aaya, sheher chamka",
+      "category": "dark weather",
+      "media": "https://images.pexels.com/photos/1162251/pexels-photo-1162251.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel17",
+      "title": "Red Gown",
+      "caption": "Laal rang, full attitude",
+      "category": "baddie",
+      "media": "https://images.pexels.com/photos/1755428/pexels-photo-1755428.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel18",
+      "title": "Colour Fish",
+      "caption": "Rangon wali machhli, aesthetic full",
+      "category": "aesthetic",
+      "media": "https://images.pexels.com/photos/325045/pexels-photo-325045.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel19",
+      "title": "Corgi Smile",
+      "caption": "Ye smile dekh kar hasi pakki",
+      "category": "funny",
+      "media": "https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel20",
+      "title": "Blue Forest",
+      "caption": "Neeli roshni, jadui jungle",
+      "category": "dark",
+      "media": "https://images.pexels.com/photos/326055/pexels-photo-326055.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel21",
+      "title": "Liberty Fact",
+      "caption": "Statue of Liberty ke taaj ki 7 nok 7 mahadweepon ko dikhati hain",
+      "category": "facts",
+      "media": "https://images.pexels.com/photos/290386/pexels-photo-290386.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel22",
+      "title": "Mountain Lake",
+      "caption": "Pahad ka aks jheel me — Switzerland jaisa nazara",
+      "category": "Switzerland",
+      "media": "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel23",
+      "title": "Beach Day",
+      "caption": "Samundar kinare sukoon",
+      "category": "natural",
+      "media": "https://images.pexels.com/photos/994605/pexels-photo-994605.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel24",
+      "title": "Dark Clouds",
+      "caption": "Badal garje, mausam badla",
+      "category": "dark weather",
+      "media": "https://images.pexels.com/photos/209831/pexels-photo-209831.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel25",
+      "title": "Bold Look",
+      "caption": "Nazar jhuke nahi, style ruke nahi",
+      "category": "baddie",
+      "media": "https://images.pexels.com/photos/247322/pexels-photo-247322.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel26",
+      "title": "Rooftop Aesthetic",
+      "caption": "Upar se sheher, neeche sukoon",
+      "category": "aesthetic",
+      "media": "https://images.pexels.com/photos/1755385/pexels-photo-1755385.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel27",
+      "title": "Sleepy Cat",
+      "caption": "Sone do yaar, kal baat karenge",
+      "category": "funny",
+      "media": "https://images.pexels.com/photos/1056251/pexels-photo-1056251.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel28",
+      "title": "Night Sky",
+      "caption": "Taaron bhari kaali raat",
+      "category": "dark",
+      "media": "https://images.pexels.com/photos/355887/pexels-photo-355887.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel29",
+      "title": "Iguana Fact",
+      "caption": "Kuch iguana paani me tair bhi sakte hain",
+      "category": "facts",
+      "media": "https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel30",
+      "title": "Alpine Range",
+      "caption": "Switzerland ke Alps jaisi unchai",
+      "category": "Switzerland",
+      "media": "https://images.pexels.com/photos/210243/pexels-photo-210243.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel31",
+      "title": "Elephant Sunset",
+      "caption": "Savana ki shaam, haathi ki shaan",
+      "category": "natural",
+      "media": "https://images.pexels.com/photos/1054655/pexels-photo-1054655.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    },
+    {
+      "id": "reel32",
+      "title": "Snow Night",
+      "caption": "Barf wali raat, thanda andhera",
+      "category": "dark weather",
+      "media": "https://images.pexels.com/photos/572897/pexels-photo-572897.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=720&h=1280",
+      "comments": [
+        "Tagdi reel hai",
+        "Ye wala best hai"
+      ]
+    }
+  ]
+}
