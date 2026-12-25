@@ -55,7 +55,7 @@ input[type=color]{height:52px;padding:6px;cursor:pointer}
 <main>
   <section id="lock" class="card lockwrap">
     <h2>Password dalo</h2>
-    <p class="small muted">Panel v9 — Reels preview, converter fix, ek saath bahut song convert.</p>
+    <p class="small muted">Panel v10 — Reels category select (sirf wahi category), saaf reels filter, preview.</p>
     <p>Apni <b>secret key</b> hi is panel ka password hai. Key is page ke code me nahi hai aur server par save nahi hoti.</p>
     <label for="password">Secret key / Password</label>
     <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key paste karo">
@@ -32804,7 +32804,7 @@ function rpRender(){
   const cb=$('reelCats');cb.textContent='';
   cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.className=c===rp.cat?'on':'';
     b.onclick=()=>{rp.cat=c;rp.idx=0;rpRender()};cb.append(b)});
-  rp.view=rp.cat==='sab'?rp.items:rp.items.filter(r=>r.category===rp.cat);
+  rp.view=rp.cat==='sab'?rp.items:rp.items.filter(r=>String(r.category||'').replace(/\s+/g,' ').trim().toLowerCase()===String(rp.cat).replace(/\s+/g,' ').trim().toLowerCase());
   if(rp.idx>=rp.view.length)rp.idx=0;
   const r=rp.view[rp.idx];
   const th=$('rpThumbs');th.textContent='';
@@ -32833,7 +32833,7 @@ async function loadReelPreview(force){
     if(!res.ok)throw new Error('API error '+res.status);
     const data=await res.json();
     const list=Array.isArray(data)?data:(data.reels||[]);
-    rp.items=list.filter(r=>r&&escUrl(r.media));
+    rp.items=list.filter(r=>r&&escUrl(r.media)&&!/\b(nude|naked|sexy|bikini|porn|xxx|cleavage|lingerie|topless|erotic|adult|hot ?girl|underwear|bra|panty|strip|seductive|go down deh)\b/i.test((r.title||'')+' '+(r.caption||'')+' '+(r.category||'')));
     rp.loadedUrl=url;rp.idx=0;
     if(!rp.items.length)throw new Error('API me reel nahi mili.');
     rpRender();
