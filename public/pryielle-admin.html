@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pryielle App Admin</title>
+<style>body{font-family:sans-serif;max-width:520px;margin:auto;padding:16px;background:#0e0810;color:#fce7f3}input,button,select{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;border-radius:12px;border:1px solid #db2777;background:#2a1a2e;color:#fff;font-size:15px}button{background:linear-gradient(135deg,#db2777,#7c3aed);border:0;font-weight:700}.r{display:flex;gap:8px;align-items:center}.r span{flex:1;overflow:hidden}.r button{width:auto}#msg{min-height:20px;color:#f9a8d4}[hidden]{display:none}</style>
+<h2>♡ Pryielle App Admin</h2>
+<div id="login"><input id="key" placeholder="Firebase Web API Key"><input id="mail" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button id="go">Login</button></div>
+<div id="panel" hidden><select id="kind"><option value="songs">Songs (MP3 / video)</option><option value="gifs">GIFs</option></select><input id="file" type="file" multiple><button id="up">Upload</button><div id="list"></div></div>
+<div id="msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+const DB='https://pryielle-chats-default-rtdb.asia-southeast1.firebasedatabase.app/appadmin/',$=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+let token='';$('key').value=localStorage.pkey||'';
+async function call(url,opt){const r=await fetch(url,opt),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||j.error||r.status);return j}
+$('go').onclick=async()=>{try{say('Login...');const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+$('key').value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('mail').value.trim(),password:$('pass').value,returnSecureToken:true})});
+ token=j.idToken;localStorage.pkey=$('key').value.trim();$('login').hidden=true;$('panel').hidden=false;say('UID (rules me yahi dalna): '+j.localId);list()}catch(e){say('Login fail: '+e.message)}};
+async function list(){const k=$('kind').value,L=$('list');L.textContent='';const keys=await call(DB+k+'.json?shallow=true')||{};
+ for(const id of Object.keys(keys).reverse()){const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');d.className='r';s.textContent=await call(DB+k+'/'+id+'/name.json');b.textContent='Delete';
+  b.onclick=async()=>{if(!confirm('Delete '+s.textContent+'?'))return;try{await call(DB+k+'/'+id+'.json?auth='+token,{method:'DELETE'});d.remove()}catch(e){say('Delete fail: '+e.message)}};d.append(s,b);L.append(d)}}
+$('kind').onchange=list;
+async function mp3(f){const c=new AudioContext();let a;try{a=await c.decodeAudioData(await f.arrayBuffer())}catch(e){throw new Error('Is file ki awaaz nahi padh paya')}finally{c.close()}
+ const ch=Math.min(2,a.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,a.sampleRate,96),pcm=[],out=[];
+ for(let i=0;i<ch;i++)pcm.push(Int16Array.from(a.getChannelData(i),v=>Math.max(-1,Math.min(1,v))*32767));
+ for(let i=0;i<a.length;i+=1152){const x=enc.encodeBuffer(...pcm.map(p=>p.subarray(i,i+1152)));if(x.length)out.push(x);if(i%(1152*400)===0){say(f.name+': MP3 '+Math.round(100*i/a.length)+'%');await new Promise(r=>setTimeout(r))}}
+ out.push(enc.flush());return new Blob(out,{type:'audio/mpeg'})}
+const dataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+$('up').onclick=async()=>{const k=$('kind').value,files=[...$('file').files],done=[];$('up').disabled=true;
+ for(const f of files){try{if(k==='gifs'&&(f.type!=='image/gif'||f.size>2e6))throw new Error('Sirf GIF, 2 MB tak');
+   const url=await dataUrl(k==='songs'?await mp3(f):f);if(url.length>1e7)throw new Error('Bahut bada (gaana lagbhag 10 minute tak)');
+   say(f.name+': upload...');await call(DB+k+'.json?auth='+token,{method:'POST',body:JSON.stringify({name:f.name.replace(/\.[^.]+$/,''),url,addedAt:Date.now()})});done.push('✓ '+f.name)}
+  catch(e){done.push('✗ '+f.name+': '+e.message)}}
+ say(done.join(' | ')||'Pehle file chuno');$('up').disabled=false;list()};
+</script>
