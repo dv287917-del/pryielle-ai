@@ -204,6 +204,10 @@ input{font:inherit}
 .item .acts{flex-wrap:wrap;justify-content:flex-end}
 .ord-btn{width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--line);color:var(--maroon);font-size:15px;font-weight:800}
 .ord-btn:disabled{opacity:.35;cursor:not-allowed}
+.ytkey-status{font-size:13.5px;font-weight:700;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fdf3dd;color:#8a5a12}
+.ytkey-status.ok{background:#e6f4ee;color:var(--ok)}
+.ytkey-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ytkey-actions .btn-primary{flex:1;min-width:180px;padding:14px;font-size:15.5px}
 @media(max-width:820px){.yt-form{grid-template-columns:1fr}.nav-btn{font-size:13px;padding:11px 4px;gap:6px}.nav-btn .ic{width:auto;font-size:16px}}
 </style>
 </head>
@@ -315,6 +319,27 @@ input{font:inherit}
     <!-- YOUTUBE CATEGORIES -->
     <div class="page" id="page-ytcats" hidden>
       <div class="page-head fade-up"><h2>▶️ YouTube Categories</h2><p>App me YouTube categories isi order me dikhengi jo yahan set karogi. Har category ki search query se app video dhundhega.</p></div>
+
+      <div class="card">
+        <h3>🔑 YouTube API Key</h3>
+        <p class="hint">Yahi key app ki <b>live YouTube feed</b> chalayegi. Google Cloud Console se <b>YouTube Data API v3</b> ki key bana kar yahan paste karo aur <b>Save</b> dabao — key app tak apne aap pahunchegi, har phone me alag se dalne ki zaroorat nahi.</p>
+        <p class="ytkey-status" id="ytKeyStatus">Key check ho rahi hai…</p>
+        <form id="ytKeyForm" autocomplete="off">
+          <div class="field">
+            <label for="ytApiKey">YouTube Data API v3 Key</label>
+            <div class="wrap">
+              <input id="ytApiKey" type="password" placeholder="AIza… yahan paste karo" autocomplete="off" spellcheck="false">
+              <button type="button" class="eye" id="ytKeyEye" aria-label="Key dikhao">👁</button>
+            </div>
+          </div>
+          <div class="ytkey-actions">
+            <button class="btn btn-primary" id="ytKeySaveBtn" type="submit">💾 Key Save Karo</button>
+            <button class="btn btn-ghost" id="ytKeyTestBtn" type="button">▶️ Key Test Karo</button>
+            <button class="btn btn-danger" id="ytKeyDeleteBtn" type="button" hidden>🗑 Key Hatao</button>
+          </div>
+        </form>
+        <p class="hint" style="margin:12px 0 0">⚠️ Key kisi ko bhejna mat. Google Cloud me key par <b>YouTube Data API v3</b> ki restriction laga dena, taaki koi aur use na kar sake.</p>
+      </div>
 
       <div class="card">
         <h3 id="ytFormTitle">➕ Nayi Category Add Karo</h3>
@@ -488,7 +513,7 @@ $("loginForm").addEventListener("submit", async e => {
 function logout() {
   token = ""; refreshToken = ""; uid = "";
   itemsCache = { songs: null, gifs: null }; queues = { songs: [], gifs: [] };
-  ytCats = null; ytEditId = null; resetYtForm();
+  ytCats = null; ytEditId = null; resetYtForm(); ytSavedKey = ""; $("ytApiKey").value = "";
   $("appView").hidden = true;
   $("loginView").hidden = false;
   if (localStorage.pkey) $("keySaved").hidden = false;
@@ -508,7 +533,7 @@ function showTab(t) {
   $("page-home").hidden = t !== "home";
   $("page-kind").hidden = t !== "songs" && t !== "gifs";
   $("page-ytcats").hidden = t !== "ytcats";
-  if (t === "ytcats") loadYtCats();
+  if (t === "ytcats") { loadYtKey(); loadYtCats(); }
   if (t === "songs" || t === "gifs") {
     kind = t;
     const k = KINDS[kind];
@@ -886,6 +911,92 @@ function ytRenumber(arr) {
 let ytCats = null;      // [{id,name,query,type,order}] sorted
 let ytEditId = null;
 let ytBusy = false;
+
+/* YouTube API key (appadmin/ytkey) — app yahi se key lekar live feed chalata hai */
+let ytSavedKey = "";
+let ytKeyBusy = false;
+function ytKeyValid(k) { return /^[A-Za-z0-9_-]{20,100}$/.test(k); }
+function paintYtKey() {
+  const st = $("ytKeyStatus");
+  if (ytSavedKey) {
+    st.textContent = "✓ Key save hai (••••" + ytSavedKey.slice(-4) + ") — nayi key dalni ho toh neeche paste karke Save dabao";
+    st.className = "ytkey-status ok";
+    $("ytKeyDeleteBtn").hidden = false;
+  } else {
+    st.textContent = "⚠️ Abhi koi key save nahi hai — bina key ke app me YouTube feed nahi chalegi";
+    st.className = "ytkey-status";
+    $("ytKeyDeleteBtn").hidden = true;
+  }
+}
+async function loadYtKey() {
+  try {
+    const v = await call(DB + "ytkey.json");   // public read, app bhi yahi padhta hai
+    ytSavedKey = typeof v === "string" ? v.trim() : "";
+  } catch (e) { ytSavedKey = ""; }
+  paintYtKey();
+}
+$("ytKeyEye").onclick = () => {
+  const i = $("ytApiKey");
+  i.type = i.type === "password" ? "text" : "password";
+  $("ytKeyEye").textContent = i.type === "password" ? "👁" : "🙈";
+  i.focus();
+};
+$("ytKeyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (ytKeyBusy) return;
+  const k = $("ytApiKey").value.trim();
+  if (!k) { toast("Pehle key paste karo", "bad"); return; }
+  if (!ytKeyValid(k)) { toast("Ye key sahi nahi lagti — poori key paste karo, beech me space na ho", "bad"); return; }
+  ytKeyBusy = true;
+  const btn = $("ytKeySaveBtn");
+  btn.disabled = true; btn.textContent = "Save ho raha hai…";
+  try {
+    await db("ytkey.json", { method: "PUT", body: JSON.stringify(k) });
+    ytSavedKey = k;
+    $("ytApiKey").value = ""; $("ytApiKey").type = "password"; $("ytKeyEye").textContent = "👁";
+    paintYtKey();
+    toast("YouTube API key save ho gayi 🎉 app me live feed chalegi", "ok");
+  } catch (ex) {
+    toast("Key save nahi hui: " + ex.message + " (rules me apna UID check karo)", "bad");
+  } finally {
+    ytKeyBusy = false; btn.disabled = false; btn.textContent = "💾 Key Save Karo";
+  }
+});
+$("ytKeyTestBtn").onclick = async () => {
+  const k = $("ytApiKey").value.trim() || ytSavedKey;
+  if (!k) { toast("Pehle key paste ya save karo, phir test hoga", "bad"); return; }
+  if (!ytKeyValid(k)) { toast("Ye key sahi nahi lagti — poori key paste karo", "bad"); return; }
+  const btn = $("ytKeyTestBtn");
+  btn.disabled = true; btn.textContent = "Test ho raha hai…";
+  try {
+    const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + encodeURIComponent(k));
+    const j = await r.json().catch(() => null);
+    if (r.ok) toast("Key chal rahi hai ✓ YouTube feed ready hai", "ok");
+    else toast("Key nahi chali: " + ((j && j.error && j.error.message) || ("HTTP " + r.status)), "bad");
+  } catch (ex) {
+    toast("Test nahi hua — internet check karke dobara try karo", "bad");
+  } finally {
+    btn.disabled = false; btn.textContent = "▶️ Key Test Karo";
+  }
+};
+$("ytKeyDeleteBtn").onclick = () => {
+  const bg = modal("<h3>🗑 YouTube key hata dein?</h3><p>Key hat-te hi app me YouTube feed band ho jayegi, jab tak nayi key save na karo.</p>" +
+    '<div class="row"><button class="btn btn-ghost" data-no>Nahi, rehne do</button><button class="btn btn-danger" data-yes>Haan, Hatao</button></div>');
+  bg.querySelector("[data-no]").onclick = () => bg.remove();
+  bg.querySelector("[data-yes]").onclick = async ev => {
+    if (ytKeyBusy) return;
+    ytKeyBusy = true;
+    ev.target.disabled = true; ev.target.textContent = "Hat raha…";
+    try {
+      await db("ytkey.json", { method: "DELETE" });
+      ytSavedKey = ""; paintYtKey(); bg.remove();
+      toast("YouTube key hat gayi ✓", "ok");
+    } catch (e) {
+      bg.remove();
+      toast("Key nahi hati: " + e.message, "bad");
+    } finally { ytKeyBusy = false; }
+  };
+};
 
 async function loadYtCats(force) {
   const box = $("ytItems");
