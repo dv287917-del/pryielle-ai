@@ -104,12 +104,15 @@ input{font:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;margin-bottom:20px;animation:fadeUp .4s both}
 .card h3{margin:0 0 4px;font-size:17px;color:var(--maroon)}
 .card .hint{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
-.drop{border:2px dashed #eda9bc;border-radius:18px;background:#fff7f9;padding:34px 18px;text-align:center;transition:border-color .15s,background .15s,transform .15s;cursor:pointer}
+.drop{display:block;border:2px dashed #eda9bc;border-radius:18px;background:#fff7f9;padding:34px 18px;text-align:center;transition:border-color .15s,background .15s,transform .15s;cursor:pointer}
 .drop:hover{border-color:var(--rose2);background:#fff0f4}
 .drop.over{border-color:var(--rose);background:#ffe4ec;transform:scale(1.012)}
 .drop .big{font-size:40px;line-height:1;margin-bottom:10px}
 .drop b{font-size:16.5px;color:var(--maroon);display:block}
 .drop span{font-size:13.5px;color:var(--muted)}
+.drop-btn{display:inline-block;margin-top:16px;padding:13px 30px;border-radius:14px;background:linear-gradient(135deg,var(--rose),var(--maroon2));color:#fff;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(225,29,99,.32);transition:transform .08s}
+.drop:active .drop-btn{transform:scale(.95)}
+.file-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .limit-note{display:flex;gap:9px;background:#fff7e8;border:1px solid #f3ddba;color:#8a5a12;border-radius:14px;padding:12px 15px;font-size:13.5px;line-height:1.6;margin-top:14px}
 .queue{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .qitem{display:flex;align-items:center;gap:13px;background:var(--cream);border:1px solid var(--line);border-radius:15px;padding:12px 14px;animation:pop .25s both}
@@ -266,12 +269,13 @@ input{font:inherit}
       <div class="card">
         <h3>📤 Naya Upload</h3>
         <p class="hint" id="kindHint"></p>
-        <div class="drop" id="drop">
+        <label class="drop" id="drop" for="fileInput">
           <div class="big" id="dropIcon">🎵</div>
-          <b>File yahan drag karke chhodo</b>
-          <span>ya tap karke chuno — ek saath kai file bhi chalegi</span>
-        </div>
-        <input type="file" id="fileInput" multiple hidden>
+          <b id="dropTitle">Tap karo — seedha picker khulega</b>
+          <span id="dropSub">ek saath kai file bhi select ho jayegi · computer par drag-drop bhi chalega</span>
+          <span class="drop-btn" id="dropBtn">📁 File Chuno</span>
+        </label>
+        <input type="file" id="fileInput" multiple accept="audio/*" class="file-hidden">
         <div class="limit-note" id="limitNote"></div>
         <div class="queue" id="queue"></div>
         <div class="upload-row" id="uploadRow" hidden>
@@ -305,14 +309,14 @@ const KINDS = {
   songs: {
     title: "🎵 Songs", sub: "App ke music section ke gaane yahan se manage karo.",
     hint: "MP3, OGG, M4A, WAV ya video file — sab chalega. Awaaz apne aap halki MP3 (96 kbps) ban kar upload hogi, taaki app me jaldi load ho.",
-    accept: "audio/*,video/*,.mp3,.ogg,.m4a,.wav,.mp4,.webm",
+    accept: "audio/*", dropTitle: "Tap karo — seedha audio picker khulega", dropBtn: "🎵 Audio Chuno",
     limit: "⚠️ <b>Limit:</b> ek gaana lagbhag <b>10 minute</b> tak ka rakho. Usse lamba/bada gaana upload nahi hoga (database ki limit hai) — pehle chhota cut karke lao.",
     icon: "🎵", emptyIcon: "🎧", emptyText: "Abhi koi gaana nahi hai", listTitle: "🎵 App me maujood gaane"
   },
   gifs: {
     title: "🎞️ GIF / Photo", sub: "App ke GIF section ke GIF aur photo yahan se manage karo.",
     hint: "GIF, JPG/JPEG, PNG aur WebP — sab chalega. Photo apne aap halki (compress) hokar upload hogi, taaki app me jaldi load ho. GIF jaisa hai waisa hi jayega, animation ke saath.",
-    accept: "image/gif,image/jpeg,image/png,image/webp,.gif,.jpg,.jpeg,.png,.webp",
+    accept: "image/*", dropTitle: "Tap karo — seedha gallery khulegi", dropBtn: "🖼️ Gallery se Chuno",
     limit: "⚠️ <b>Limit:</b> GIF zyada se zyada <b>2 MB</b> ka ho (bada GIF pehle compress karo). Photo badi ho toh chalegi — woh apne aap chhoti hokar upload hogi.",
     icon: "🎞️", emptyIcon: "🎞️", emptyText: "Abhi koi GIF / photo nahi hai", listTitle: "🎞️ App me maujood GIF / Photo"
   }
@@ -454,6 +458,8 @@ function showTab(t) {
     $("limitNote").innerHTML = k.limit;
     $("listTitle").textContent = k.listTitle;
     $("fileInput").accept = k.accept;
+    $("dropTitle").textContent = k.dropTitle;
+    $("dropBtn").textContent = k.dropBtn;
     $("search").value = "";
     renderQueue();
     loadItems(kind);
@@ -591,7 +597,7 @@ function confirmDelete(it) {
 
 /* ---------------- upload queue ---------------- */
 const drop = $("drop"), fileInput = $("fileInput");
-drop.onclick = () => fileInput.click();
+/* tap par label seedha file input kholta hai (gallery/audio picker) — beech me koi step nahi */
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
