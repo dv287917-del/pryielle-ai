@@ -196,7 +196,7 @@ input{font:inherit}
   <div class="login-card">
     <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></div>
     <h1>Pryielle Chats</h1>
-    <p class="sub">Admin Panel — Songs &amp; GIFs</p>
+    <p class="sub">Admin Panel — Songs &amp; GIF / Photo</p>
     <div class="form-err" id="loginErr" hidden></div>
     <form id="loginForm" autocomplete="on">
       <div class="field">
@@ -232,7 +232,7 @@ input{font:inherit}
     <nav>
       <button class="nav-btn active" data-tab="home"><span class="ic">🏠</span>Home</button>
       <button class="nav-btn" data-tab="songs"><span class="ic">🎵</span>Songs<span class="count" id="navSongs">–</span></button>
-      <button class="nav-btn" data-tab="gifs"><span class="ic">🎞️</span>GIFs<span class="count" id="navGifs">–</span></button>
+      <button class="nav-btn" data-tab="gifs"><span class="ic">🎞️</span>GIF / Photo<span class="count" id="navGifs">–</span></button>
     </nav>
     <div class="side-foot">
       <div class="uid-box">Admin UID:<br><span id="uidText">–</span> <button id="copyUid">copy</button></div>
@@ -243,19 +243,19 @@ input{font:inherit}
   <main class="main">
     <!-- HOME -->
     <div class="page" id="page-home">
-      <div class="page-head fade-up"><h2>Namaste, Diva 👑</h2><p>Yahan se app ke Songs aur GIFs manage karo — jo upload karogi, woh seedha app me dikhega.</p></div>
+      <div class="page-head fade-up"><h2>Namaste, Diva 👑</h2><p>Yahan se app ke Songs aur GIF / Photo manage karo — jo upload karogi, woh seedha app me dikhega.</p></div>
       <div class="stats">
         <div class="stat songs"><div class="ic">🎵</div><div><b id="statSongs">–</b><span>Songs app me</span></div></div>
-        <div class="stat gifs"><div class="ic">🎞️</div><div><b id="statGifs">–</b><span>GIFs app me</span></div></div>
+        <div class="stat gifs"><div class="ic">🎞️</div><div><b id="statGifs">–</b><span>GIF / Photo app me</span></div></div>
         <div class="stat total"><div class="ic">✨</div><div><b id="statTotal">–</b><span>Total items</span></div></div>
       </div>
       <div class="quick">
         <button class="quick-card" data-goto="songs"><div class="big">🎵</div><b>Songs Upload Karo</b><p>MP3, OGG ya video file — awaaz apne aap MP3 ban kar app me jayegi. Ek saath kai gaane bhi chalenge.</p></button>
-        <button class="quick-card" data-goto="gifs"><div class="big">🎞️</div><b>GIFs Upload Karo</b><p>Apne GIFs app me add karo. Ek saath kai GIF select karke ek hi baar me upload karo.</p></button>
+        <button class="quick-card" data-goto="gifs"><div class="big">🎞️</div><b>GIF / Photo Upload Karo</b><p>GIF, JPG, PNG ya WebP — sab chalega. Ek saath kai file select karke ek hi baar me upload karo.</p></button>
       </div>
       <div class="card" style="margin-top:20px">
         <h3>ℹ️ Kaise kaam karta hai</h3>
-        <p class="hint" style="margin:0">1. Songs ya GIFs tab kholo &nbsp;·&nbsp; 2. File drag karke chhodo ya tap karke chuno &nbsp;·&nbsp; 3. <b>Upload</b> dabao — progress dikhta rahega &nbsp;·&nbsp; 4. Neeche list me preview sun/dekh sakti ho, galat wala delete bhi ho jayega.</p>
+        <p class="hint" style="margin:0">1. Songs ya GIF / Photo tab kholo &nbsp;·&nbsp; 2. File drag karke chhodo ya tap karke chuno &nbsp;·&nbsp; 3. <b>Upload</b> dabao — progress dikhta rahega &nbsp;·&nbsp; 4. Neeche list me preview sun/dekh sakti ho, galat wala delete bhi ho jayega.</p>
       </div>
     </div>
 
@@ -310,11 +310,11 @@ const KINDS = {
     icon: "🎵", emptyIcon: "🎧", emptyText: "Abhi koi gaana nahi hai", listTitle: "🎵 App me maujood gaane"
   },
   gifs: {
-    title: "🎞️ GIFs", sub: "App ke GIF section ke GIFs yahan se manage karo.",
-    hint: "Sirf .gif file chalegi. Ek saath kai GIF select karke ek hi baar me upload kar sakti ho.",
-    accept: "image/gif,.gif",
-    limit: "⚠️ <b>Limit:</b> har GIF zyada se zyada <b>2 MB</b> ka ho. Bada GIF pehle compress karke lao, warna upload ruk jayega.",
-    icon: "🎞️", emptyIcon: "🎞️", emptyText: "Abhi koi GIF nahi hai", listTitle: "🎞️ App me maujood GIFs"
+    title: "🎞️ GIF / Photo", sub: "App ke GIF section ke GIF aur photo yahan se manage karo.",
+    hint: "GIF, JPG/JPEG, PNG aur WebP — sab chalega. Photo apne aap halki (compress) hokar upload hogi, taaki app me jaldi load ho. GIF jaisa hai waisa hi jayega, animation ke saath.",
+    accept: "image/gif,image/jpeg,image/png,image/webp,.gif,.jpg,.jpeg,.png,.webp",
+    limit: "⚠️ <b>Limit:</b> GIF zyada se zyada <b>2 MB</b> ka ho (bada GIF pehle compress karo). Photo badi ho toh chalegi — woh apne aap chhoti hokar upload hogi.",
+    icon: "🎞️", emptyIcon: "🎞️", emptyText: "Abhi koi GIF / photo nahi hai", listTitle: "🎞️ App me maujood GIF / Photo"
   }
 };
 let token = "", refreshToken = "", apiKey = "", uid = "";
@@ -558,7 +558,7 @@ async function preview(it, btn) {
     if (!url) throw new Error("File ka data nahi mila");
     const safeName = it.name.replace(/</g, "&lt;");
     if (kind === "gifs") {
-      const bg = modal("<h3>🎞️ " + safeName + '</h3><img class="preview" alt="GIF preview"><div class="row"><button class="btn btn-primary" data-close>Band Karo</button></div>');
+      const bg = modal("<h3>🎞️ " + safeName + '</h3><img class="preview" alt="GIF / photo preview"><div class="row"><button class="btn btn-primary" data-close>Band Karo</button></div>');
       bg.querySelector("img").src = url;
       bg.querySelector("[data-close]").onclick = () => bg.remove();
     } else {
@@ -599,8 +599,11 @@ fileInput.addEventListener("change", () => { addFiles([...fileInput.files]); fil
 
 function validate(k, f) {
   if (k === "gifs") {
-    if (f.type !== "image/gif" && !/\.gif$/i.test(f.name)) return "Sirf GIF file chalegi";
-    if (f.size > 2e6) return "2 MB se bada hai (" + fmtSize(f.size) + ") — compress karo";
+    const isGif = f.type === "image/gif" || /\.gif$/i.test(f.name);
+    const isPhoto = /^image\/(jpeg|png|webp)$/.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name);
+    if (!isGif && !isPhoto) return "Sirf GIF, JPG, PNG ya WebP chalega";
+    if (isGif && f.size > 2e6) return "GIF 2 MB se bada hai (" + fmtSize(f.size) + ") — compress karo";
+    if (isPhoto && f.size > 25e6) return "Photo bahut badi hai (" + fmtSize(f.size) + ")";
   } else {
     if (!/^(audio|video)\//.test(f.type) && !/\.(mp3|ogg|m4a|wav|mp4|webm|aac|flac)$/i.test(f.name))
       return "Ye audio/video file nahi lagti";
@@ -626,7 +629,7 @@ function renderQueue() {
   q.forEach((it, idx) => {
     const row = document.createElement("div"); row.className = "qitem";
     const ic = document.createElement("div"); ic.className = "ic";
-    if (kind === "gifs" && it.file.type === "image/gif") {
+    if (kind === "gifs" && /^image\//.test(it.file.type)) {
       const img = document.createElement("img");
       img.src = URL.createObjectURL(it.file);
       img.onload = () => URL.revokeObjectURL(img.src);
@@ -698,6 +701,24 @@ async function toMp3(f, onPct) {
   out.push(enc.flush());
   return new Blob(out, { type: "audio/mpeg" });
 }
+/* photo (JPG/PNG/WebP) ko halka karo: max 900px, JPEG — GIF jaisa hai waisa */
+async function shrinkPhoto(f, onPct) {
+  if (f.type === "image/gif" || /\.gif$/i.test(f.name)) return f;
+  if (f.size <= 400e3 && /^image\/(jpeg|webp)$/.test(f.type)) return f;
+  onPct(20, "Photo halki ho rahi hai…");
+  const bmp = await createImageBitmap(f).catch(() => null);
+  if (!bmp) return f;
+  const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * scale));
+  c.height = Math.max(1, Math.round(bmp.height * scale));
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+  return blob && blob.size < f.size ? blob : f;
+}
 const dataUrl = b => new Promise((ok, no) => {
   const r = new FileReader();
   r.onload = () => ok(r.result); r.onerror = () => no(new Error("File padh nahi paya"));
@@ -739,7 +760,7 @@ $("uploadBtn").onclick = async () => {
     it.status = "work"; it.pct = 2; it.msg = "Shuru ho raha hai…";
     if (kind === k) renderQueue();
     try {
-      const blob = k === "songs" ? await toMp3(it.file, (p, m) => setProgress(it, p, m)) : it.file;
+      const blob = k === "songs" ? await toMp3(it.file, (p, m) => setProgress(it, p, m)) : await shrinkPhoto(it.file, (p, m) => setProgress(it, p, m));
       setProgress(it, 62, "Taiyaar ho raha hai…");
       const url = await dataUrl(blob);
       if (url.length > 1e7) throw new Error("Bahut bada ho gaya — gaana lagbhag 10 minute tak ka rakho");
