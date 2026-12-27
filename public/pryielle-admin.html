@@ -276,6 +276,7 @@ input{font:inherit}
       <button class="nav-btn" data-tab="songs"><span class="ic">🎵</span>Songs<span class="count" id="navSongs">–</span></button>
       <button class="nav-btn" data-tab="gifs"><span class="ic">🎞️</span>GIF / Photo<span class="count" id="navGifs">–</span></button>
       <button class="nav-btn" data-tab="ytcats"><span class="ic">▶️</span>YouTube<span class="count" id="navYt">–</span></button>
+      <button class="nav-btn" data-tab="control"><span class="ic">🎛️</span>App Control</button>
     </nav>
     <div class="side-foot">
       <div class="uid-box">Admin UID:<br><span id="uidText">–</span> <button id="copyUid">copy</button></div>
@@ -404,6 +405,42 @@ input{font:inherit}
         <p class="hint">▲ ▼ dabakar order badlo — app me categories bilkul isi order me dikhengi. Search karte time order badalna band rehta hai, pehle search saaf karo.</p>
         <div class="items" id="ytItems"></div>
       </div>
+    </div>
+    <!-- APP CONTROL -->
+    <div class="page" id="page-control" hidden>
+      <div class="page-head fade-up"><h2>🎛️ App Control</h2><p>Yahan se poora app control karo — maintenance, alert, feature on/off, force update. Save dabate hi app me lag jayega (app 30 second me check karta hai).</p></div>
+      <div class="card">
+        <h3>🔧 Maintenance / Band Karo</h3>
+        <label><input type="checkbox" id="ctlMaint"> Maintenance ON (app band, sirf message dikhega)</label>
+        <div class="field" style="margin-top:10px"><label>Maintenance message</label><div class="wrap"><input id="ctlMaintText" maxlength="160" placeholder="Jaise: Thodi der me wapas aao"></div></div>
+      </div>
+      <div class="card">
+        <h3>📣 Alert aur Announcement</h3>
+        <div class="field"><label>Alert (ek baar sabko dikhega)</label><div class="wrap"><input id="ctlAlert" maxlength="160" placeholder="Jaise: Naya gaana aa gaya!"></div></div>
+        <div class="field" style="margin-top:10px"><label>Announcement bar (chat ke upar hamesha dikhega, khaali = band)</label><div class="wrap"><input id="ctlAnnounce" maxlength="120" placeholder="Jaise: Made By Pryielle !"></div></div>
+        <div class="field" style="margin-top:10px"><label>NEW label text (khaali = label gayab)</label><div class="wrap"><input id="ctlNew" maxlength="12" placeholder="NEW"></div></div>
+      </div>
+      <div class="card">
+        <h3>✨ Features On / Off</h3>
+        <p class="hint">Jo off karogi woh button app se gayab ho jayega.</p>
+        <div id="ctlFeatures">
+          <label><input type="checkbox" id="f-songs" checked> 🎵 Song</label><br>
+          <label><input type="checkbox" id="f-gifs" checked> 🎞️ GIF</label><br>
+          <label><input type="checkbox" id="f-emoji" checked> 😀 Emoji</label><br>
+          <label><input type="checkbox" id="f-fav" checked> ♥ Fav</label><br>
+          <label><input type="checkbox" id="f-voice" checked> 🎤 Voice message</label><br>
+          <label><input type="checkbox" id="f-youtube" checked> ▶️ YouTube</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>⬆️ Force Update</h3>
+        <p class="hint">Minimum version code se purana app band ho jayega aur update message dikhega. Abhi latest app ka version code <b>27</b> (v6.19) hai. 0 = band.</p>
+        <div class="field"><label>Minimum version code</label><div class="wrap"><input id="ctlMinVer" type="number" min="0" max="999" placeholder="0"></div></div>
+        <div class="field" style="margin-top:10px"><label>Update message</label><div class="wrap"><input id="ctlUpdateText" maxlength="160" placeholder="Naya version aa gaya hai"></div></div>
+        <div class="field" style="margin-top:10px"><label>Update download link</label><div class="wrap"><input id="ctlUpdateUrl" maxlength="300" placeholder="https://drive.google.com/..."></div></div>
+      </div>
+      <button class="btn btn-primary" id="ctlSaveBtn" type="button">💾 Control Save Karo</button>
+      <p class="hint" id="ctlStatus" style="margin-top:10px"></p>
     </div>
   </main>
 </section>
@@ -563,6 +600,8 @@ function showTab(t) {
   $("page-home").hidden = t !== "home";
   $("page-kind").hidden = t !== "songs" && t !== "gifs";
   $("page-ytcats").hidden = t !== "ytcats";
+  $("page-control").hidden = t !== "control";
+  if (t === "control") loadControl();
   if (t === "ytcats") { loadYtKey(); loadYtCats(); }
   if (t === "songs" || t === "gifs") {
     kind = t;
@@ -1007,6 +1046,52 @@ $("uploadBtn").onclick = async () => {
   if (okCount < todo.length) toast((todo.length - okCount) + " file nahi chadhi — queue me laal wajah dekho", "bad");
   setTimeout(() => { $("overall").hidden = true; }, 3000);
 };
+
+/* ---------------- App Control (appadmin/control) ---------------- */
+let ctlLoaded = null;
+async function loadControl() {
+  try {
+    const c = await call(DB + "control.json") || {};
+    ctlLoaded = c;
+    $("ctlMaint").checked = !!c.maintenance;
+    $("ctlMaintText").value = c.maintenanceText || "";
+    $("ctlAlert").value = c.alert || "";
+    $("ctlAnnounce").value = c.announcement || "";
+    $("ctlNew").value = c.newText === undefined ? "NEW" : c.newText;
+    const f = c.features || {};
+    for (const k of ["songs","gifs","emoji","fav","voice","youtube"]) $("f-" + k).checked = f[k] !== false;
+    $("ctlMinVer").value = c.minVersion || 0;
+    $("ctlUpdateText").value = c.updateText || "";
+    $("ctlUpdateUrl").value = c.updateUrl || "";
+    $("ctlStatus").textContent = "Control load ho gaya ✓";
+  } catch (e) { $("ctlStatus").textContent = "Control load nahi hua: " + e.message; }
+}
+$("ctlSaveBtn").onclick = async () => {
+  const btn = $("ctlSaveBtn"); btn.disabled = true;
+  const alertText = $("ctlAlert").value.trim();
+  const body = {
+    maintenance: $("ctlMaint").checked,
+    maintenanceText: $("ctlMaintText").value.trim(),
+    alert: alertText,
+    alertAt: alertText && alertText !== (ctlLoaded && ctlLoaded.alert) ? Date.now() : (ctlLoaded && ctlLoaded.alertAt) || 0,
+    announcement: $("ctlAnnounce").value.trim(),
+    newText: $("ctlNew").value.trim(),
+    features: Object.fromEntries(["songs","gifs","emoji","fav","voice","youtube"].map(k => [k, $("f-" + k).checked])),
+    minVersion: Math.max(0, parseInt($("ctlMinVer").value) || 0),
+    updateText: $("ctlUpdateText").value.trim(),
+    updateUrl: $("ctlUpdateUrl").value.trim()
+  };
+  try {
+    await db("control.json", { method: "PUT", body: JSON.stringify(body) });
+    ctlLoaded = body;
+    $("ctlStatus").textContent = "Save ho gaya ✓ App me 30 second ke andar lag jayega.";
+    toast("App Control save ho gaya ✓", "ok");
+  } catch (e) {
+    $("ctlStatus").textContent = "Save nahi hua: " + e.message;
+    toast("Save fail: " + e.message, "err");
+  } finally { btn.disabled = false; }
+};
+
 /* ---------------- YouTube categories (appadmin/ytcats) ---------------- */
 /* YT-PURE-START — pure helpers, unit-testable bina DOM ke */
 function ytValidateCat(name, query, type) {
